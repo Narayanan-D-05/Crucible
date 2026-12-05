@@ -6,6 +6,17 @@ Status: v0.1 — backend scope. Frontend is explicitly out of scope until approv
 
 ---
 
+## Status (updated 2026-12-06): what was built, and where it differs from the plan below
+
+- **Primary arena is Hedera testnet**, not Sepolia. Hedera has working Chainlink feeds (HBAR/USD, verified `AggregatorV3` with adjacent rounds), HCS for the audit log, ERC-8004 and x402. Ceilings are in HBAR (1, 5, 25 at ratings 0, 1500, 4000), enforced by `MandateGateNative`.
+- **Sepolia holds** the ENS subtree (`crucibleagents.eth`, per-agent resolvers, key-scoped edit rights, ENSIP-25 links) and the Bloxchain governed-account demonstration, because Bloxchain is not deployed on Hedera. A Sepolia deployment of the same contracts backs that demonstration.
+- **Delivered:** commit/reveal arena, Chainlink resolution, integer Brier scoring, rating-driven ceilings, pruning, `verify`, HCS cost ledger, x402 paid rating API, an agent paying a third party for its own input, ERC-8004 identities, HCS-14 UAID generator, a 3D landing page, and a live page where three language-model agents run a real round.
+- **Not delivered:** Tachi (Signet) deployment, Uniswap, a public hosted demo (the web app is static and the live server runs locally), outside entrants or outside revenue.
+- **Live agents** are hybrid: a tool computes the numbers, a local language model (Ollama, `qwen3.5:4b`) writes the reasoning and the final probability within a persona. Anthropic is an optional provider that has not been run.
+- Design changes made on the way: `setAccount`/`setProfile` on the arena (an agent can rebind its account and update its identity strings), a native-currency gate, and chain-aware scripts (`CHAIN=hedera|sepolia`).
+
+---
+
 ## 1. Problem
 
 An agent's on-chain authority (how much it may spend, where) is a number a human picked. Nothing connects *how well the agent decides* to *how much it is trusted with*. Existing agent audit trails are post-hoc: the reasoning can be written after the outcome is known, or copied from a rival.

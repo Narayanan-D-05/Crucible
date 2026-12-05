@@ -1,0 +1,500 @@
+data: {"t":"phase","at":1796500962474,"phase":"setup","detail":"Three agents, one real round. Model: qwen3.5:4b"}
+
+data: {"t":"agents","at":1796500963776,"agents":[{"id":"A","name":"Quant","ens":"agenta.crucibleagents.eth","address":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE","rating":2491,"rounds":1,"mandateHbar":5},{"id":"B","name":"Trend","ens":"agentb.crucibleagents.eth","address":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7","rating":2400,"rounds":1,"mandateHbar":5},{"id":"C","name":"Skeptic","ens":"agentc.crucibleagents.eth","address":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d","rating":0,"rounds":1,"mandateHbar":1}]}
+
+data: {"t":"phase","at":1796500965606,"phase":"round","detail":"The operator opens a round on a live Chainlink feed."}
+
+data: {"t":"tx","at":1796500971148,"id":"operator","label":"open round","hash":"0xff76d62e9c2035801b869d6970b0fbfd66bf27c5ea9b19cbbd4c46eb62072442","url":"https://hashscan.io/testnet/transaction/0xff76d62e9c2035801b869d6970b0fbfd66bf27c5ea9b19cbbd4c46eb62072442","status":"success"}
+
+data: {"t":"round","at":1796500971471,"roundId":2,"question":"Will Chainlink HBAR/USD be at or above $0.0451 at 20:08 UTC?","spot":0.04531,"strike":0.0451,"factor":0.995,"commitDeadline":1796501229,"revealDeadline":1796501329,"resolveAt":1796501329}
+
+data: {"t":"phase","at":1796500971471,"phase":"think","detail":"Each agent reads the market and reasons. Nothing is shared between them."}
+
+data: {"t":"agent","at":1796500971854,"id":"A","status":"Buying a volatility quote from a third-party service (x402)"}
+
+data: {"t":"agent","at":1796500971860,"id":"B","status":"Thinking","features":{"pBase":0.7750452408648596,"z":-0.7555656572578785,"sigmaAnnual":1.807399135783694,"trend10":-1.24829047953751,"change1hPct":-0.7012712472652287,"source":"estimated from the last 40 Chainlink updates"}}
+
+data: {"t":"agent","at":1796500971952,"id":"C","status":"Thinking","features":{"pBase":0.7750452408648596,"z":-0.7555656572578785,"sigmaAnnual":1.807399135783694,"trend10":-1.24829047953751,"change1hPct":-0.7012712472652287,"source":"estimated from the last 40 Chainlink updates"}}
+
+: ping
+
+data: {"t":"tx","at":1796500980165,"id":"A","label":"bought a volatility quote for 0.01 HBAR","hash":"0.0.7162784@1796500966.564865528","url":"https://hashscan.io/testnet/transaction/0.0.7162784@1796500966.564865528","status":"success"}
+
+data: {"t":"agent","at":1796500983788,"id":"A","status":"Thinking","features":{"pBase":0.7910999463042897,"z":-0.8102435317179169,"sigmaAnnual":1.7101,"trend10":-1.24829047953751,"change1hPct":-0.7012712472652287,"source":"bought from oracle7.lien.eth"}}
+
+: ping
+
+data: {"t":"thought","at":1796500992166,"id":"B","text":"I"}
+
+data: {"t":"thought","at":1796500992293,"id":"B","text":"I start with the model's 7"}
+
+data: {"t":"thought","at":1796500992424,"id":"B","text":"I start with the model's 77.5% probability but adjust"}
+
+data: {"t":"thought","at":1796500992547,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently"}
+
+data: {"t":"thought","at":1796500992667,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70%"}
+
+data: {"t":"thought","at":1796500992798,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1."}
+
+data: {"t":"thought","at":1796500992921,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates),"}
+
+data: {"t":"thought","at":1796500993045,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed"}
+
+data: {"t":"thought","at":1796500993168,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed to hit the strike. I lean"}
+
+data: {"t":"thought","at":1796500993289,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed to hit the strike. I lean toward the -0.70"}
+
+data: {"t":"thought","at":1796500993431,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed to hit the strike. I lean toward the -0.70% hourly trend by at most 1"}
+
+data: {"t":"thought","at":1796500993649,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed to hit the strike. I lean toward the -0.70% hourly trend by at most 15 points."}
+
+data: {"t":"thought","at":1796500994190,"id":"B","text":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed to hit the strike. I lean toward the -0.70% hourly trend by at most 15 points."}
+
+data: {"t":"decision","at":1796500994191,"id":"B","probBps":6800,"reasoning":"I start with the model's 77.5% probability but adjust it downward because the price is currently falling (-0.70% in the last hour and -1.25% over recent updates), which contradicts the upward move needed to hit the strike. I lean toward the -0.70% hourly trend by at most 15 points.","model":"qwen3.5:4b","ms":22330,"modelProb":78}
+
+data: {"t":"agent","at":1796500994198,"id":"B","status":"Sealing its forecast"}
+
+data: {"t":"thought","at":1796500994632,"id":"C","text":"The"}
+
+data: {"t":"thought","at":1796500994754,"id":"C","text":"The model's 77.5"}
+
+data: {"t":"thought","at":1796500994888,"id":"C","text":"The model's 77.5% probability is inflated because it relies on"}
+
+data: {"t":"thought","at":1796500995018,"id":"C","text":"The model's 77.5% probability is inflated because it relies on only four data points to estimate volatility,"}
+
+data: {"t":"thought","at":1796500995149,"id":"C","text":"The model's 77.5% probability is inflated because it relies on only four data points to estimate volatility, while ignoring the recent -1.2"}
+
+data: {"t":"thought","at":1796500995273,"id":"C","text":"The model's 77.5% probability is inflated because it relies on only four data points to estimate volatility, while ignoring the recent -1.25% downward trend over ten updates."}
+
+data: {"t":"thought","at":1796500995750,"id":"C","text":"The model's 77.5% probability is inflated because it relies on only four data points to estimate volatility, while ignoring the recent -1.25% downward trend over ten updates."}
+
+data: {"t":"decision","at":1796500995751,"id":"C","probBps":6000,"reasoning":"The model's 77.5% probability is inflated because it relies on only four data points to estimate volatility, while ignoring the recent -1.25% downward trend over ten updates.","model":"qwen3.5:4b","ms":23799,"modelProb":78}
+
+data: {"t":"agent","at":1796500995753,"id":"C","status":"Sealing its forecast"}
+
+data: {"t":"thought","at":1796500996513,"id":"A","text":"The"}
+
+data: {"t":"thought","at":1796500996637,"id":"A","text":"The recent downward trend of -1."}
+
+data: {"t":"thought","at":1796500996783,"id":"A","text":"The recent downward trend of -1.25% over the last 1"}
+
+data: {"t":"thought","at":1796500996906,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure"}
+
+data: {"t":"thought","at":1796500997040,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the"}
+
+data: {"t":"thought","at":1796500997177,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57%"}
+
+data: {"t":"thought","at":1796500997307,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from"}
+
+data: {"t":"thought","at":1796500997428,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the"}
+
+data: {"t":"thought","at":1796500997556,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.8"}
+
+data: {"t":"thought","at":1796500997684,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.81 standard deviations away and the model"}
+
+data: {"t":"thought","at":1796500997807,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.81 standard deviations away and the model already accounts for this risk with a"}
+
+data: {"t":"thought","at":1796500997935,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.81 standard deviations away and the model already accounts for this risk with a high confidence level, I will not adjust"}
+
+data: {"t":"thought","at":1796500998146,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.81 standard deviations away and the model already accounts for this risk with a high confidence level, I will not adjust the probability downward."}
+
+data: {"t":"thought","at":1796500998630,"id":"A","text":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.81 standard deviations away and the model already accounts for this risk with a high confidence level, I will not adjust the probability downward."}
+
+data: {"t":"decision","at":1796500998630,"id":"A","probBps":7900,"reasoning":"The recent downward trend of -1.25% over the last 10 updates suggests some downside pressure, but this is less than half the expected 0.57% one-standard-deviation move derived from the paid volatility data. Since the strike is only 0.81 standard deviations away and the model already accounts for this risk with a high confidence level, I will not adjust the probability downward.","model":"qwen3.5:4b","ms":14841,"modelProb":79}
+
+data: {"t":"agent","at":1796500998633,"id":"A","status":"Sealing its forecast"}
+
+data: {"t":"tx","at":1796500999220,"id":"B","label":"sealed forecast on-chain","hash":"0xa2027e46032a9b582de2872458b1eebc5645890486bab000b011b411e713be9e","url":"https://hashscan.io/testnet/transaction/0xa2027e46032a9b582de2872458b1eebc5645890486bab000b011b411e713be9e","status":"success"}
+
+data: {"t":"hcs","at":1796501001626,"id":"B","label":"fingerprint on the audit topic","sequence":23,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796501001626,"id":"B","status":"Sealed. Waiting for the others"}
+
+data: {"t":"tx","at":1796501002081,"id":"C","label":"sealed forecast on-chain","hash":"0x5480646437545edad0d403038190cab1ddc200105cc4005a04c129e3c326fd47","url":"https://hashscan.io/testnet/transaction/0x5480646437545edad0d403038190cab1ddc200105cc4005a04c129e3c326fd47","status":"success"}
+
+data: {"t":"hcs","at":1796501003668,"id":"C","label":"fingerprint on the audit topic","sequence":24,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796501003668,"id":"C","status":"Sealed. Waiting for the others"}
+
+data: {"t":"tx","at":1796501004275,"id":"A","label":"sealed forecast on-chain","hash":"0x08adc7d9bbbc98ca28e65a283416e414eb58cdae19305f08eef329569a47436a","url":"https://hashscan.io/testnet/transaction/0x08adc7d9bbbc98ca28e65a283416e414eb58cdae19305f08eef329569a47436a","status":"success"}
+
+data: {"t":"hcs","at":1796501005704,"id":"A","label":"fingerprint on the audit topic","sequence":25,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796501005704,"id":"A","status":"Sealed. Waiting for the others"}
+
+data: {"t":"phase","at":1796501005705,"phase":"seal","detail":"Everyone has sealed. Waiting for the commit deadline."}
+
+data: {"t":"tick","at":1796501006042,"phase":"seal","remaining":229}
+
+: ping
+
+data: {"t":"tick","at":1796501010515,"phase":"seal","remaining":225}
+
+data: {"t":"tick","at":1796501015089,"phase":"seal","remaining":219}
+
+data: {"t":"tick","at":1796501019516,"phase":"seal","remaining":215}
+
+: ping
+
+data: {"t":"tick","at":1796501023925,"phase":"seal","remaining":211}
+
+data: {"t":"tick","at":1796501028339,"phase":"seal","remaining":207}
+
+data: {"t":"tick","at":1796501032758,"phase":"seal","remaining":203}
+
+: ping
+
+data: {"t":"tick","at":1796501037566,"phase":"seal","remaining":197}
+
+data: {"t":"tick","at":1796501042209,"phase":"seal","remaining":193}
+
+data: {"t":"tick","at":1796501048661,"phase":"seal","remaining":186}
+
+: ping
+
+data: {"t":"tick","at":1796501053243,"phase":"seal","remaining":183}
+
+data: {"t":"tick","at":1796501059848,"phase":"seal","remaining":174}
+
+data: {"t":"tick","at":1796501064284,"phase":"seal","remaining":170}
+
+: ping
+
+data: {"t":"tick","at":1796501068710,"phase":"seal","remaining":166}
+
+data: {"t":"tick","at":1796501073158,"phase":"seal","remaining":162}
+
+data: {"t":"tick","at":1796501077580,"phase":"seal","remaining":158}
+
+: ping
+
+data: {"t":"tick","at":1796501081989,"phase":"seal","remaining":154}
+
+data: {"t":"tick","at":1796501086401,"phase":"seal","remaining":150}
+
+data: {"t":"tick","at":1796501091179,"phase":"seal","remaining":144}
+
+data: {"t":"tick","at":1796501095736,"phase":"seal","remaining":140}
+
+: ping
+
+data: {"t":"tick","at":1796501100143,"phase":"seal","remaining":135}
+
+data: {"t":"tick","at":1796501104573,"phase":"seal","remaining":131}
+
+data: {"t":"tick","at":1796501108983,"phase":"seal","remaining":125}
+
+: ping
+
+data: {"t":"tick","at":1796501113420,"phase":"seal","remaining":121}
+
+data: {"t":"tick","at":1796501117811,"phase":"seal","remaining":117}
+
+data: {"t":"tick","at":1796501122282,"phase":"seal","remaining":113}
+
+: ping
+
+data: {"t":"tick","at":1796501126733,"phase":"seal","remaining":109}
+
+data: {"t":"tick","at":1796501133336,"phase":"seal","remaining":101}
+
+data: {"t":"tick","at":1796501137783,"phase":"seal","remaining":99}
+
+: ping
+
+data: {"t":"tick","at":1796501142229,"phase":"seal","remaining":93}
+
+data: {"t":"tick","at":1796501146700,"phase":"seal","remaining":89}
+
+data: {"t":"tick","at":1796501151168,"phase":"seal","remaining":85}
+
+data: {"t":"tick","at":1796501155639,"phase":"seal","remaining":80}
+
+: ping
+
+data: {"t":"tick","at":1796501160089,"phase":"seal","remaining":78}
+
+data: {"t":"tick","at":1796501164535,"phase":"seal","remaining":70}
+
+data: {"t":"tick","at":1796501168964,"phase":"seal","remaining":66}
+
+: ping
+
+data: {"t":"tick","at":1796501176073,"phase":"seal","remaining":58}
+
+data: {"t":"tick","at":1796501180824,"phase":"seal","remaining":54}
+
+data: {"t":"tick","at":1796501185219,"phase":"seal","remaining":50}
+
+: ping
+
+data: {"t":"tick","at":1796501189624,"phase":"seal","remaining":46}
+
+data: {"t":"tick","at":1796501194087,"phase":"seal","remaining":40}
+
+data: {"t":"tick","at":1796501198536,"phase":"seal","remaining":38}
+
+: ping
+
+data: {"t":"tick","at":1796501203397,"phase":"seal","remaining":31}
+
+data: {"t":"tick","at":1796501207795,"phase":"seal","remaining":27}
+
+data: {"t":"tick","at":1796501212242,"phase":"seal","remaining":23}
+
+: ping
+
+data: {"t":"tick","at":1796501216695,"phase":"seal","remaining":19}
+
+data: {"t":"tick","at":1796501221158,"phase":"seal","remaining":13}
+
+data: {"t":"tick","at":1796501225620,"phase":"seal","remaining":11}
+
+data: {"t":"tick","at":1796501230307,"phase":"seal","remaining":5}
+
+: ping
+
+data: {"t":"tick","at":1796501234768,"phase":"seal","remaining":1}
+
+data: {"t":"phase","at":1796501239171,"phase":"reveal","detail":"Reveal window. Each agent shows its probability and reasoning."}
+
+data: {"t":"tx","at":1796501243836,"id":"B","label":"revealed on-chain","hash":"0x7dda9054c0f862ec924c338a1cea067e5d35e9587bf479867f14adce21676ebf","url":"https://hashscan.io/testnet/transaction/0x7dda9054c0f862ec924c338a1cea067e5d35e9587bf479867f14adce21676ebf","status":"success"}
+
+data: {"t":"tx","at":1796501243877,"id":"A","label":"revealed on-chain","hash":"0x0acacc90a7822d0d1168f3c66da3de5c9a1be4bfdf13c70878d51784ba2ec36b","url":"https://hashscan.io/testnet/transaction/0x0acacc90a7822d0d1168f3c66da3de5c9a1be4bfdf13c70878d51784ba2ec36b","status":"success"}
+
+data: {"t":"tx","at":1796501243895,"id":"C","label":"revealed on-chain","hash":"0xba3fec925ab6060e8e9028940f50202babbef3d5ce72a88fe7b2f1b3eafe2a85","url":"https://hashscan.io/testnet/transaction/0xba3fec925ab6060e8e9028940f50202babbef3d5ce72a88fe7b2f1b3eafe2a85","status":"success"}
+
+data: {"t":"hcs","at":1796501245634,"id":"A","label":"reasoning published on the audit topic","sequence":26,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796501245634,"id":"A","status":"Revealed"}
+
+data: {"t":"hcs","at":1796501246203,"id":"C","label":"reasoning published on the audit topic","sequence":28,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796501246203,"id":"C","status":"Revealed"}
+
+data: {"t":"hcs","at":1796501246333,"id":"B","label":"reasoning published on the audit topic","sequence":27,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796501246333,"id":"B","status":"Revealed"}
+
+data: {"t":"phase","at":1796501246333,"phase":"oracle","detail":"Waiting for the first Chainlink update at or after the deadline."}
+
+: ping
+
+data: {"t":"tick","at":1796501246682,"phase":"oracle","remaining":89}
+
+data: {"t":"tick","at":1796501251036,"phase":"oracle","remaining":84}
+
+data: {"t":"tick","at":1796501255474,"phase":"oracle","remaining":81}
+
+data: {"t":"tick","at":1796501259938,"phase":"oracle","remaining":74}
+
+: ping
+
+data: {"t":"tick","at":1796501264338,"phase":"oracle","remaining":70}
+
+data: {"t":"tick","at":1796501268769,"phase":"oracle","remaining":66}
+
+data: {"t":"tick","at":1796501273216,"phase":"oracle","remaining":62}
+
+: ping
+
+data: {"t":"tick","at":1796501277640,"phase":"oracle","remaining":58}
+
+data: {"t":"tick","at":1796501282229,"phase":"oracle","remaining":52}
+
+data: {"t":"tick","at":1796501286662,"phase":"oracle","remaining":48}
+
+data: {"t":"tick","at":1796501291095,"phase":"oracle","remaining":44}
+
+: ping
+
+data: {"t":"tick","at":1796501295432,"phase":"oracle","remaining":40}
+
+data: {"t":"tick","at":1796501299838,"phase":"oracle","remaining":36}
+
+data: {"t":"tick","at":1796501304266,"phase":"oracle","remaining":32}
+
+: ping
+
+data: {"t":"tick","at":1796501309210,"phase":"oracle","remaining":25}
+
+data: {"t":"tick","at":1796501313646,"phase":"oracle","remaining":21}
+
+data: {"t":"tick","at":1796501318072,"phase":"oracle","remaining":17}
+
+: ping
+
+data: {"t":"tick","at":1796501322510,"phase":"oracle","remaining":13}
+
+data: {"t":"tick","at":1796501326841,"phase":"oracle","remaining":7}
+
+data: {"t":"tick","at":1796501331283,"phase":"oracle","remaining":5}
+
+data: {"t":"feed","at":1796501336035,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501346482,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501356898,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501367294,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501377714,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501388186,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501398681,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501409117,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501419985,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501430717,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501441133,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501451653,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501463320,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501473719,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501484215,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501495013,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501505871,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501516653,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501528532,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501539015,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501549452,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501559912,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501570516,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501581445,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501591903,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501602302,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501612794,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501623277,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501633676,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501644111,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501654545,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501664978,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501675378,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501685846,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501696319,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501706758,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501717228,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501727673,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+data: {"t":"feed","at":1796501738129,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501748575,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+data: {"t":"feed","at":1796501759002,"price":0.04560527,"updatedAt":1796501248,"resolveAt":1796501329,"waiting":true}
+
+: ping
+
+: ping
+
+: ping
+
+data: {"t":"error","at":1796501810170,"message":"The request took too long to respond."}
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
+: ping
+
