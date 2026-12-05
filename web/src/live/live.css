@@ -67,3 +67,7 @@
   .live-actions .chip { display: none; }
   .card-lite h1 { font-size: 1.5rem; }
 }
+
+/* live mode: the stepper already shows where we are, so hide the map pills and any empty status tags */
+[data-live-mode] .pill.station { display: none; }
+.lbl[data-live]:empty { display: none !important; }

@@ -60,6 +60,9 @@ export const ratingsRt = { A: hederaRatings.A, B: hederaRatings.B, C: hederaRati
 export const liveHeights = (): [number, number, number] =>
   [ratingsRt.A, ratingsRt.B, ratingsRt.C].map((r) => Math.min(6, Math.max(0.12, (r / 1000) * 1.25))) as [number, number, number];
 
+/** Text on the reveal board. The landing story shows the recorded round; the live page replaces it with the live forecasts. */
+export const boardRt = { reveal: ["P(YES) 97%", "reveal matches the sealed fingerprint", "reasoning hash equal"] as string[], version: 0 };
+
 export const view = { f: 0, ch: 0, t: 0, sub: 0, vw: 1440, vh: 900, lock: false, snap: false, camX: 0, zoomN: 20, forceSide: null as number | null, yShift: 0 };
 export const HOLD = 0.62;
 

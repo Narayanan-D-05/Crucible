@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { SX, STAGE, view, locate, lerp, rt, pillar, colors, liveHeights } from "./world";
+import { SX, STAGE, view, locate, lerp, rt, pillar, colors, liveHeights, boardRt } from "./world";
 
 const SAND = "#E6D5BF", SAND_D = "#B9A58C", PAD = "#D9C6AA", LANE = "#EFE3D0", WOOD = "#C4AA8C", SLATE = "#9FB4BB", PAPER = "#F7F2E9", INK = "#1D2A35";
 const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -17,7 +17,7 @@ function Clay({ p, s, c, r = 0.12, rot }: { p: V3; s: V3; c: string; r?: number;
 }
 
 /** A dark board whose text is painted onto a texture lying on its face: it can never drift off the surface. */
-function Board3D({ p, size, lines, rot = Math.PI / 4 }: { p: V3; size: [number, number]; lines: string[]; rot?: number }) {
+function Board3D({ p, size, lines: linesProp, rot = Math.PI / 4, live }: { p: V3; size: [number, number]; lines: string[]; rot?: number; live?: () => { lines: string[]; version: number } }) {
   const { canvas, tex } = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1280;
@@ -27,9 +27,17 @@ function Board3D({ p, size, lines, rot = Math.PI / 4 }: { p: V3; size: [number, 
     tex.anisotropy = 8;
     return { canvas, tex };
   }, [size]);
+  const drawRef = useRef<(l: string[]) => void>(() => {});
+  const seen = useRef(-1);
+  useFrame(() => {
+    if (!live) return;
+    const cur = live();
+    if (cur.version !== seen.current) { seen.current = cur.version; drawRef.current(cur.lines); }
+  });
   useEffect(() => {
     let alive = true;
-    const draw = () => {
+    const draw = (override?: string[]) => {
+      const lines = override ?? live?.().lines ?? linesProp;
       const ctx = canvas.getContext("2d")!;
       const W = canvas.width, H = canvas.height, pad = W * 0.07;
       ctx.clearRect(0, 0, W, H);
@@ -44,10 +52,11 @@ function Board3D({ p, size, lines, rot = Math.PI / 4 }: { p: V3; size: [number, 
       });
       tex.needsUpdate = true;
     };
+    drawRef.current = draw;
     draw();
     Promise.all([document.fonts.load('700 40px "Bricolage Grotesque Variable"'), document.fonts.load('500 20px "JetBrains Mono"')]).then(() => alive && draw());
     return () => { alive = false; };
-  }, [canvas, tex, lines]);
+  }, [canvas, tex, linesProp, live]);
   return (
     <group position={p} rotation={[0, rot, 0]}>
       <Clay p={[0, 0, 0]} s={[size[0], size[1], 0.3]} c="#1B2431" r={0.18} />
@@ -133,7 +142,7 @@ function Reveal() {
           <Clay p={[0, 0.02, 0.3]} s={[1.2, 0.06, 0.6]} c={colors.A.head} r={0.03} />
         </group>
       </group>
-      <Board3D p={[x, 3.8, -5.0]} size={[5.4, 3.3]} lines={REVEAL_LINES} />
+      <Board3D p={[x, 3.8, -5.0]} size={[5.4, 3.3]} lines={REVEAL_LINES} live={() => ({ lines: boardRt.reveal, version: boardRt.version })} />
     </group>
   );
 }
@@ -318,7 +327,7 @@ function Ledger() {
 function Station({ x, children }: { x: number; children: React.ReactNode }) {
   const g = useRef<THREE.Group>(null!);
   useFrame(() => {
-    const near = 1 - THREE.MathUtils.smoothstep(Math.abs(view.camX - x), 4.5, 8.5);
+    const near = 1 - THREE.MathUtils.smoothstep(Math.abs(view.camX - x), 3.2, 6.2);
     const overview = THREE.MathUtils.smoothstep(40 - view.zoomN, 0, 18);
     const sc = Math.max(near, overview);
     g.current.position.x = x * (1 - sc);
