@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { K, N, SX, view, locate, lerp, rt, type AgentK } from "./world";
+import { K, N, SX, view, locate, lerp, rt, liveHeights, type AgentK } from "./world";
 
 const clay = (color: string, rough = 0.88) => <meshStandardMaterial color={color} roughness={rough} metalness={0} />;
 const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -19,6 +19,7 @@ export function gateWalk(s: number): number {
 function keyFor(i: number, k: number, sub: number): AgentK {
   const base = K[Math.min(N - 1, k)].a[i];
   if (i === 0 && k === 6) return { ...base, x: gateWalk(sub), z: 1.6, ry: Math.PI / 2 };
+  if (k === 5 && i < 3) return { ...base, y: liveHeights()[i] };
   if (i === 3 && k === 8) return { ...base, y: -8 * smooth((sub - 0.45) / 0.35) };
   return base;
 }

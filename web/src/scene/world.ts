@@ -14,49 +14,53 @@ export interface Key { cam: { x: number; y: number; zoom: number }; a: [AgentK, 
 const P = Math.PI;
 const ag = (x: number, z: number, s: number, ry = P / 4, mode: Mode = "idle", y = 0): AgentK => ({ x, y, z, s, ry, mode });
 const hidden = (x = 0, z = 0): AgentK => ag(x, z, 0);
+/** With the isometric camera, screen-x is (x - z) / 1.41. B stands front-left and C back-right so all three read clearly. */
+const form = (x: number, z: number, s = 2.0, ry = P * 0.72, mode: Mode = "idle"): Key["a"] =>
+  [ag(x, z, s, ry, mode), ag(x - 1.4, z + 2.4, s * 0.62, P / 4), ag(x + 1.6, z - 2.2, s * 0.62, P / 4), hidden(x, 4)];
 
 // pillar heights for the score chapter come from the real Hedera ratings
 export const pillar = {
   A: Math.max(0.12, (hederaRatings.A / 1000) * 1.25),
   B: Math.max(0.12, (hederaRatings.B / 1000) * 1.25),
   C: 0.12,
-  xA: 1.6, xB: 4.1, xC: 6.6, z: 0.4,
+  xA: 0.4, xB: 4.0, xC: 7.6, z: 0.4,
 };
 
 export const K: Key[] = [
   // 0 hero: the whole stage, agents at the registry end
   { cam: { x: 3, y: 0, zoom: 12.6 }, sky: ["#F1D9BC", "#BCCFD2"],
-    a: [ag(-20.4, 5.4, 3.5, P / 4, "wave"), ag(-24.6, 3.0, 3.0), ag(-27.6, 4.6, 3.0), hidden(-24, 3)] },
+    a: [ag(-18.1, 4.5, 3.5, P / 4, "wave"), ag(-24.7, 3.6, 3.0), ag(-15.0, 2.0, 3.0), hidden(-24, 3)] },
   // 1 registry
-  { cam: { x: SX.registry, y: 1.6, zoom: 60 }, sky: ["#F3DCC2", "#C6D3D2"],
-    a: [ag(SX.registry, 1.7, 2.0, P * 0.72), ag(SX.registry - 2.9, 3.3, 1.25), ag(SX.registry + 2.9, 3.3, 1.25), hidden(SX.registry, 4)] },
+  { cam: { x: SX.registry, y: 1.6, zoom: 60 }, sky: ["#F3DCC2", "#C6D3D2"], a: form(SX.registry, 1.7) },
   // 2 commit / seal
-  { cam: { x: SX.commit, y: 1.6, zoom: 60 }, sky: ["#E5DFD3", "#AEC6D6"],
-    a: [ag(SX.commit, 1.7, 2.0, P * 0.72), ag(SX.commit - 2.9, 3.3, 1.25), ag(SX.commit + 2.9, 3.3, 1.25), hidden(SX.commit, 4)] },
+  { cam: { x: SX.commit, y: 1.6, zoom: 60 }, sky: ["#E5DFD3", "#AEC6D6"], a: form(SX.commit, 1.7) },
   // 3 reveal
-  { cam: { x: SX.reveal, y: 1.6, zoom: 60 }, sky: ["#DCDDE0", "#9DB7CF"],
-    a: [ag(SX.reveal, 1.7, 2.0, P / 4, "point"), ag(SX.reveal - 2.9, 3.3, 1.25), ag(SX.reveal + 2.9, 3.3, 1.25), hidden(SX.reveal, 4)] },
+  { cam: { x: SX.reveal, y: 1.6, zoom: 60 }, sky: ["#DCDDE0", "#9DB7CF"], a: form(SX.reveal, 1.7, 2.0, P / 4, "point") },
   // 4 oracle
-  { cam: { x: SX.resolve, y: 2.2, zoom: 52 }, sky: ["#CFD9E6", "#86A5C9"],
-    a: [ag(SX.resolve, 2.6, 1.7, P * 0.72), ag(SX.resolve - 3.2, 3.4, 1.3, P * 0.72), ag(SX.resolve + 3.2, 3.4, 1.3, P * 0.72), hidden(SX.resolve, 5)] },
+  { cam: { x: SX.resolve, y: 2.2, zoom: 52 }, sky: ["#CFD9E6", "#86A5C9"], a: form(SX.resolve, 2.6, 1.7) },
   // 5 score: agents stand on columns whose heights are their real ratings
   { cam: { x: SX.score + 0.5, y: 2.4, zoom: 50 }, sky: ["#E9DCCB", "#B6C7C4"],
-    a: [ag(SX.score - 2.4, pillar.z, 1.5, P / 4, "wave", pillar.A), ag(SX.score + 0.1, pillar.z, 1.5, P / 4, "idle", pillar.B), ag(SX.score + 2.6, pillar.z, 1.5, P / 4, "idle", pillar.C), hidden(SX.score, 4)] },
-  // 6 gate: agent A's walk is driven by the chapter's sub-progress (see frame())
+    a: [ag(pillar.xA, pillar.z, 1.5, P / 4, "wave", pillar.A), ag(pillar.xB, pillar.z, 1.5, P / 4, "idle", pillar.B), ag(pillar.xC, pillar.z, 1.5, P / 4, "idle", pillar.C), hidden(SX.score, 4)] },
+  // 6 gate: agent A's walk is driven by the chapter's sub-progress (see Agent.tsx)
   { cam: { x: SX.gate, y: 2.6, zoom: 50 }, sky: ["#F2D4B4", "#A9BED0"],
-    a: [ag(SX.gate - 3.5, 1.5, 1.7, P / 2), ag(SX.gate + 3.5, 4.2, 1.2, -P / 3), ag(SX.gate + 5.5, 4.0, 1.2, -P / 3), hidden(SX.gate, 5)] },
+    a: [ag(SX.gate - 3.5, 1.5, 1.7, P / 2), ag(SX.gate + 3.0, 4.4, 1.2, -P / 3), ag(SX.gate + 7.0, 3.6, 1.2, -P / 3), hidden(SX.gate, 5)] },
   // 7 market: a visitor buys a rating, agent A pays for its data
   { cam: { x: SX.market, y: 1.8, zoom: 54 }, sky: ["#EAD7C0", "#B9CBC0"],
-    a: [ag(SX.market + 3.3, 1.9, 1.9, P * 0.72), ag(SX.market - 3.6, 4.2, 1.2), ag(SX.market - 5.4, 4.0, 1.2), ag(SX.market - 2.5, 1.9, 1.5, P * 0.72)] },
+    a: [ag(SX.market + 3.3, 1.9, 1.9, P * 0.72), ag(SX.market - 5.5, 4.4, 1.1), ag(SX.market - 8.2, 3.4, 1.1), ag(SX.market - 2.5, 1.9, 1.5, P * 0.72)] },
   // 8 ledger: verify lens, and a throwaway name falling through the prune hatch
   { cam: { x: SX.verify + 0.5, y: 1.8, zoom: 54 }, sky: ["#D5D9E4", "#8FA0B8"],
-    a: [ag(SX.verify - 1.6, 1.9, 1.9, P * 0.72), ag(SX.verify - 4.2, 3.9, 1.2), ag(SX.verify - 5.8, 3.4, 1.2), ag(SX.verify + 3.6, 1.4, 1.5, P / 4)] },
-  // 9 limits: pull back, agents wave goodbye
+    a: [ag(SX.verify - 1.6, 1.9, 1.9, P * 0.72), ag(SX.verify - 5.4, 4.2, 1.1), ag(SX.verify - 8.4, 3.2, 1.1), ag(SX.verify + 3.6, 1.4, 1.5, P / 4)] },
+  // 9 close: pull back, agents wave goodbye
   { cam: { x: 19, y: 1.2, zoom: 20 }, sky: ["#DDD3D8", "#8B97AE"],
-    a: [ag(23.4, 2.4, 2.1, P / 4, "wave"), ag(20.4, 3.6, 1.7), ag(26.4, 3.6, 1.7), hidden(30, 3)] },
+    a: [ag(23.4, 2.4, 2.1, P / 4, "wave"), ag(19.0, 3.8, 1.7), ag(28.2, 2.4, 1.7), hidden(30, 3)] },
 ];
 
-export const view = { f: 0, ch: 0, t: 0, sub: 0, vw: 1440, vh: 900, lock: false, snap: false, camX: 0, zoomN: 20 };
+/** Ratings shown on the columns. The landing story uses the recorded Hedera round; the live page overwrites them from the chain. */
+export const ratingsRt = { A: hederaRatings.A, B: hederaRatings.B, C: hederaRatings.C };
+export const liveHeights = (): [number, number, number] =>
+  [ratingsRt.A, ratingsRt.B, ratingsRt.C].map((r) => Math.min(6, Math.max(0.12, (r / 1000) * 1.25))) as [number, number, number];
+
+export const view = { f: 0, ch: 0, t: 0, sub: 0, vw: 1440, vh: 900, lock: false, snap: false, camX: 0, zoomN: 20, forceSide: null as number | null, yShift: 0 };
 export const HOLD = 0.62;
 
 const sm = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };

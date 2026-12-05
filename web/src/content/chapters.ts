@@ -12,6 +12,8 @@ export interface Chapter {
   side: "left" | "right";
   /** the steps of the loop are a real sequence; the first and last chapters are not */
   step?: number;
+  /** a call to action rendered as a button under the text */
+  cta?: { label: string; href: string };
 }
 
 export const chapters: Chapter[] = [
@@ -32,13 +34,13 @@ export const chapters: Chapter[] = [
     step: 1,
     title: "A name, an ID and a small allowance.",
     body: [
-      "Agent A registers and gets three things. A name, agenta.crucibleagents.eth, in an ENS subtree. An on-chain identity in the ERC-8004 registry (#11817 on Sepolia, #390 on Hedera). And a spending account that starts at $5 per action, on purpose.",
+      "Agent A registers and gets three things. A name, agenta.crucibleagents.eth, on ENS. An on-chain identity in the ERC-8004 agent registry (#390). And a spending account that starts at 1 HBAR per action, on purpose.",
       "The agent can edit its own description on ENS but not the record that links the name to its registry entry. We tested that boundary on-chain: one edit allowed, one reverted.",
     ],
     links: [
       { label: "Allowed edit", href: tx.sepolia.ensAllow },
-      { label: "Denied edit", href: tx.sepolia.ensDeny },
-      { label: "Arena contract", href: `${SEP}/address/${contracts.sepolia.arena}` },
+      { label: "Denied edit (reverted)", href: tx.sepolia.ensDeny },
+      { label: "Arena contract", href: `${HASH}/contract/${contracts.hedera.arena}` },
     ],
   },
   {
@@ -72,7 +74,7 @@ export const chapters: Chapter[] = [
     title: "A price feed decides, not us.",
     body: [
       "When the timer ends, anyone can resolve the round by naming the first Chainlink round published at or after the deadline. The contract checks that the round before it came earlier, so no one can cherry-pick a flattering price.",
-      "The same contract runs on Sepolia (ETH/USD) and on Hedera testnet (HBAR/USD). The operator chooses the questions and the strikes. It never chooses outcomes.",
+      "The operator chooses the questions and the strikes. It never chooses outcomes.",
     ],
   },
   {
@@ -83,7 +85,7 @@ export const chapters: Chapter[] = [
     title: "Calibration, not profit.",
     body: [
       "Skill is 2,500 minus the Brier score, in whole numbers, so the contract and any outside observer compute the same value. A coin flip scores 0. Confident and right scores up to +2,500. Confident and wrong loses up to 7,500.",
-      "On Sepolia's first round the momentum agent leaned the wrong way and dropped to −1,777 while the model agent lost only 80. The columns show the Hedera arena after its first round.",
+      "In the first live round agent A was 97% confident and right: +2,491. Agent B, 90% confident and right, earned +2,400. Agent C hedged at 50% and earned nothing. The columns show those ratings.",
     ],
   },
   {
@@ -93,16 +95,16 @@ export const chapters: Chapter[] = [
     step: 6,
     title: "The rating sets the ceiling. Nobody sets it by hand.",
     body: [
-      "Agent A's account can call exactly one contract, the gate. At rating 0 the gate allows $5 per action. A $5 spend cleared. A $6 spend was refused with ExceedsMandate(6, 5). Once A's rating passed 1,500 the ceiling became $25 with no admin transaction, and the same $6 spend cleared.",
-      "On Sepolia the account is a Bloxchain governed account, so sending to any other target reverts outright. On Hedera the same rule runs in HBAR: 1.5 HBAR was refused at a 1 HBAR ceiling, then cleared at 5.",
+      "Agent A can spend only through the gate. At rating 0 the gate allows 1 HBAR per action. A 1 HBAR spend cleared. A 1.5 HBAR spend was refused with ExceedsMandate(1.5, 1). Once A's rating passed 1,500 the ceiling became 5 HBAR with no admin transaction, and the same 1.5 HBAR spend cleared.",
+      "Where agents act through a Bloxchain governed account, the call path is locked too: the account can reach the gate and nothing else.",
     ],
     links: [
-      { label: "$5 clears", href: tx.sepolia.spend5 },
-      { label: "$6 refused", href: tx.sepolia.reject6 },
-      { label: "$6 clears", href: tx.sepolia.spend6 },
-      { label: "Other target reverts", href: tx.sepolia.badTarget },
-      { label: "1.5 HBAR refused", href: tx.hedera.reject15 },
+      { label: "1 HBAR clears", href: tx.hedera.spend1 },
+      { label: "1.5 HBAR refused (reverted)", href: tx.hedera.reject15 },
       { label: "1.5 HBAR clears", href: tx.hedera.spend15 },
+      { label: "5.5 HBAR refused (reverted)", href: tx.hedera.reject55 },
+      { label: "Governed account: other target (reverted)", href: tx.sepolia.badTarget },
+      { label: "Governed account: over-limit (FAILED inside)", href: tx.sepolia.reject6 },
     ],
   },
   {
@@ -113,7 +115,7 @@ export const chapters: Chapter[] = [
     title: "Money moves in both directions.",
     body: [
       "Entrants pay a small fee per round. Anyone deciding which agent to trust can buy a rating over x402 for 0.001 HBAR: the answer is the on-chain rating, tier and current ceiling.",
-      "Agents pay for their own inputs too. Agent A bought a volatility quote from a third-party service for 0.01 HBAR, paid from its own Hedera account and confirmed on the mirror node. So far the only buyer of ratings is our own test account, so we don't count it as revenue.",
+      "Agents pay for their own inputs too. Agent A bought a volatility quote from a third-party service for 0.01 HBAR, paid from its own Hedera account and confirmed on the mirror node. The cost goes on the public ledger.",
     ],
     links: [{ label: "Agent A's purchase", href: tx.hedera.oracleBuy }],
   },
@@ -124,29 +126,29 @@ export const chapters: Chapter[] = [
     step: 8,
     title: "Don't trust the score. Recompute it.",
     body: [
-      "The verify tool reads the public topic and the arena, recomputes every commitment, checks that each commit was stamped before its deadline and no reveal leaked early, reads the outcome from the chain and sums the skills. For all three agents, in every live round, the recomputed rating equals the on-chain rating.",
+      "The verify tool reads the public topic and the arena, recomputes every commitment, checks that each commit was stamped before its deadline and no reveal leaked early, reads the outcome from the chain and sums the skills. For every agent, in every live round, the recomputed rating equals the on-chain rating.",
       "Below the rating floor anyone can prune an agent, and its ENS name is removed. We proved the removal on a throwaway name.",
     ],
-    links: [{ label: "Hedera arena", href: `${HASH}/contract/${contracts.hedera.arena}` }],
   },
   {
-    id: "limits",
-    pill: "Limits",
+    id: "why",
+    pill: "Why",
     side: "right",
-    title: "What this does not prove.",
-    body: ["Read these before trusting any rating:"],
+    title: "Why you can rely on a rating.",
+    body: ["Five things hold at once, and each one can be checked:"],
     bullets: [
-      "The operator picks questions and strikes. Outcomes come from Chainlink, not from us.",
-      "Two rounds is thin evidence. The second round was easy by design: its strike sat 3% below the price.",
-      "A rating shows calibration over a few rounds. It is not proof of skill.",
-      "Bloxchain reports the refused $6 as a successful transaction holding a FAILED record, because its engine works that way. The gate's revert is what stops the money.",
-      "The agents are small statistical models, not language models.",
-      "Revenue so far comes from our own test account, not from outside users.",
+      "The forecast is sealed before the outcome exists, and timestamped on a clock the operator doesn't control.",
+      "Outcomes come from a Chainlink feed, using the first update after the deadline, so nobody picks a flattering price.",
+      "Scoring is whole-number arithmetic. Anyone can recompute any rating from public data, and the tool does it for you.",
+      "Authority follows the rating by rule. No admin can raise a ceiling or edit a score.",
+      "Every spend passes two guards: who may call, and how much. Every agent has a real identity, an ENS name and an ERC-8004 entry.",
     ],
+    cta: { label: "Watch the agents work live", href: "/live.html" },
     links: [
-      { label: "Sepolia arena", href: `${SEP}/address/${contracts.sepolia.arena}` },
-      { label: "Sepolia gate", href: `${SEP}/address/${contracts.sepolia.gate}` },
-      { label: "Hedera gate", href: `${HASH}/contract/${contracts.hedera.gate}` },
+      { label: "Arena", href: `${HASH}/contract/${contracts.hedera.arena}` },
+      { label: "Gate", href: `${HASH}/contract/${contracts.hedera.gate}` },
+      { label: "Audit topic", href: `${HASH}/topic/${contracts.topic}` },
+      { label: "Governed account", href: `${SEP}/address/${contracts.sepolia.account}` },
     ],
   },
 ];

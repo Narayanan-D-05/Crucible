@@ -8,7 +8,7 @@ import { chapters } from "./content/chapters";
 import { agents } from "./content/data";
 
 // Scroll length per chapter (in viewport heights). The gate chapter is a small story, so it gets the longest stretch.
-const LEN: Record<string, number> = { top: 1.3, registry: 1.7, commit: 1.6, reveal: 1.6, resolve: 1.6, score: 1.7, gate: 3.4, market: 1.7, verify: 1.7, limits: 1.5 };
+const LEN: Record<string, number> = { top: 1.3, registry: 1.7, commit: 1.6, reveal: 1.6, resolve: 1.6, score: 1.7, gate: 3.4, market: 1.7, verify: 1.7, why: 1.6 };
 const STEPS = chapters.filter((c) => c.step).length;
 
 export default function App() {
@@ -65,7 +65,7 @@ export default function App() {
           <span className="mark-dots" aria-hidden="true">{agents.map((a) => <i key={a.id} style={{ background: a.color }} />)}</span>
           Crucible
         </a>
-        <p className="bar-note">Live on Sepolia and Hedera testnet</p>
+        <a className="bar-link" href="/live.html">Watch a live round</a>
       </header>
 
       <nav className="rail" aria-label="Chapters">
@@ -83,6 +83,7 @@ export default function App() {
             {i === 0 ? <h1 id={`t-${c.id}`}>{c.title}</h1> : <h2 id={`t-${c.id}`}>{c.title}</h2>}
             {c.body.map((p, j) => <p key={j}>{p}</p>)}
             {c.bullets && <ul>{c.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
+            {c.cta && <a className="cta" href={c.cta.href}>{c.cta.label}</a>}
             {c.links && (
               <ul className="links">
                 {c.links.map((l) => (

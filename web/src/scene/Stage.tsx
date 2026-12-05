@@ -1,8 +1,8 @@
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { SX, STAGE, view, locate, lerp, rt, pillar, colors } from "./world";
+import { SX, STAGE, view, locate, lerp, rt, pillar, colors, liveHeights } from "./world";
 
 const SAND = "#E6D5BF", SAND_D = "#B9A58C", PAD = "#D9C6AA", LANE = "#EFE3D0", WOOD = "#C4AA8C", SLATE = "#9FB4BB", PAPER = "#F7F2E9", INK = "#1D2A35";
 const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -15,6 +15,52 @@ function Clay({ p, s, c, r = 0.12, rot }: { p: V3; s: V3; c: string; r?: number;
     </RoundedBox>
   );
 }
+
+/** A dark board whose text is painted onto a texture lying on its face: it can never drift off the surface. */
+function Board3D({ p, size, lines, rot = Math.PI / 4 }: { p: V3; size: [number, number]; lines: string[]; rot?: number }) {
+  const { canvas, tex } = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1280;
+    canvas.height = Math.round((1280 * size[1]) / size[0]);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return { canvas, tex };
+  }, [size]);
+  useEffect(() => {
+    let alive = true;
+    const draw = () => {
+      const ctx = canvas.getContext("2d")!;
+      const W = canvas.width, H = canvas.height, pad = W * 0.07;
+      ctx.clearRect(0, 0, W, H);
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 ${H * 0.17}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
+      ctx.fillText(lines[0], pad, H * 0.14, W - pad * 2);
+      lines.slice(1).forEach((t, i) => {
+        ctx.font = `500 ${H * 0.082}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.fillStyle = i === 0 ? "#E8F1F4" : "#8BE3B5";
+        ctx.fillText(t, pad, H * (0.42 + i * 0.17), W - pad * 2);
+      });
+      tex.needsUpdate = true;
+    };
+    draw();
+    Promise.all([document.fonts.load('700 40px "Bricolage Grotesque Variable"'), document.fonts.load('500 20px "JetBrains Mono"')]).then(() => alive && draw());
+    return () => { alive = false; };
+  }, [canvas, tex, lines]);
+  return (
+    <group position={p} rotation={[0, rot, 0]}>
+      <Clay p={[0, 0, 0]} s={[size[0], size[1], 0.3]} c="#1B2431" r={0.18} />
+      <mesh position={[0, 0, 0.16]}>
+        <planeGeometry args={[size[0] * 0.96, size[1] * 0.96]} />
+        <meshBasicMaterial map={tex} transparent toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+const REVEAL_LINES = ["P(YES) 97%", "reveal matches the sealed fingerprint", "reasoning hash equal"];
+const LEDGER_LINES = ["recomputed = on-chain", "commits stamped before deadline", "no reveal leaked early", "outcome read from the feed"];
 
 function Floor() {
   return (
@@ -87,7 +133,7 @@ function Reveal() {
           <Clay p={[0, 0.02, 0.3]} s={[1.2, 0.06, 0.6]} c={colors.A.head} r={0.03} />
         </group>
       </group>
-      <Clay p={[x, 3.7, -5.0]} s={[5.2, 3.2, 0.3]} c="#1B2431" r={0.18} />
+      <Board3D p={[x, 3.8, -5.0]} size={[5.4, 3.3]} lines={REVEAL_LINES} />
     </group>
   );
 }
@@ -129,12 +175,12 @@ function Oracle() {
 function Scale() {
   const x = SX.score;
   const cols = useRef<(THREE.Group | null)[]>([]);
-  const heights = [pillar.A, pillar.B, pillar.C];
   const xs = [pillar.xA, pillar.xB, pillar.xC];
   const pal = [colors.A.head, colors.B.head, colors.C.head];
   useFrame(() => {
     const { k, t } = locate(view.f);
     const g = k >= 5 ? 1 : k === 4 ? ease(t) : 0;
+    const heights = liveHeights();
     cols.current.forEach((c, i) => { if (c) { c.scale.y = Math.max(0.001, g * heights[i]); c.position.y = (g * heights[i]) / 2; } });
   });
   return (
@@ -176,7 +222,7 @@ function Gate() {
     const el = document.getElementById("verdict");
     if (stage !== last.current && el) {
       last.current = stage;
-      el.textContent = ["A carries a $6 action · ceiling is $5", "Refused: ExceedsMandate(6, 5)", "Round won · rating 2,491", "Ceiling is now $25", "The same $6 action clears"][stage];
+      el.textContent = ["A carries a 1.5 HBAR action · ceiling is 1 HBAR", "Refused: ExceedsMandate(1.5, 1)", "Round won · rating 2,491", "Ceiling is now 5 HBAR", "The same 1.5 HBAR action clears"][stage];
       el.dataset.bad = stage === 1 ? "1" : "0";
     }
   });
@@ -259,7 +305,7 @@ function Ledger() {
         <mesh position={[0, 0, -0.02]}><circleGeometry args={[1.3, 40]} /><meshStandardMaterial color="#BFE3F2" transparent opacity={0.38} roughness={0.1} /></mesh>
         <mesh position={[-1.2, -1.55, 0]} rotation={[0, 0, 0.65]}><capsuleGeometry args={[0.13, 1.2, 6, 12]} /><meshStandardMaterial color={INK} roughness={0.6} /></mesh>
       </group>
-      <Clay p={[x + 2.6, 3.5, -5.2]} s={[5.8, 3.4, 0.3]} c="#1B2431" r={0.18} />
+      <Board3D p={[x + 2.6, 3.6, -5.2]} size={[6.0, 3.5]} lines={LEDGER_LINES} />
       <mesh position={[hx, 0.13, 1.4]}><boxGeometry args={[3.3, 0.04, 3.3]} /><meshStandardMaterial color="#0D141C" /></mesh>
       <group ref={left} position={[hx - 1.65, 0.17, 1.4]}><Clay p={[0.82, 0, 0]} s={[1.65, 0.1, 3.3]} c={WOOD} r={0.04} /></group>
       <group ref={right} position={[hx + 1.65, 0.17, 1.4]}><Clay p={[-0.82, 0, 0]} s={[1.65, 0.1, 3.3]} c={WOOD} r={0.04} /></group>

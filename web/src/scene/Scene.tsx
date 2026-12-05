@@ -31,9 +31,9 @@ function Rig() {
     cam.zoom = first.current || view.snap ? zoom : THREE.MathUtils.damp(cam.zoom, zoom, 7, dt);
     first.current = false;
     // shift the focus away from the text card: sideways on desktop, upward on phones
-    const side = lerp(sideValue[k], sideValue[Math.min(N - 1, k + 1)], t);
+    const side = view.forceSide ?? lerp(sideValue[k], sideValue[Math.min(N - 1, k + 1)], t);
     const narrow = size.width < 760;
-    cam.setViewOffset(size.width, size.height, narrow ? 0 : side * size.width * 0.17, narrow ? size.height * 0.2 : 0, size.width, size.height);
+    cam.setViewOffset(size.width, size.height, narrow ? 0 : side * size.width * 0.17, narrow ? size.height * 0.2 : -view.yShift * size.height, size.width, size.height);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     projectLabels(cam, size.width, size.height, labelEls);
