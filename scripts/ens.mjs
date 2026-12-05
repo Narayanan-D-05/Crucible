@@ -8,8 +8,11 @@ import { sepolia } from "viem/chains";
 import { parse } from "dotenv";
 
 const env = parse(fs.readFileSync(".env"));
-const dep = JSON.parse(fs.readFileSync("deployments/sepolia.json", "utf8"));
-const save = (p) => { Object.assign(dep, p); fs.writeFileSync("deployments/sepolia.json", JSON.stringify(dep, null, 2)); };
+const hedera = JSON.parse(fs.readFileSync("deployments/hedera.json", "utf8"));
+const ensFile = "deployments/ens.json";
+const ensState = fs.existsSync(ensFile) ? JSON.parse(fs.readFileSync(ensFile, "utf8")) : {};
+const dep = { ...hedera, ...ensState }; // Hedera facts (arena, topic, ERC-8004 ids) are read-only here
+const save = (p) => { Object.assign(dep, p); Object.assign(ensState, p); fs.writeFileSync(ensFile, JSON.stringify(ensState, null, 2)); };
 const norm = (k) => (k.startsWith("0x") ? k : "0x" + k);
 const rpc = http(env.SEPOLIA_RPC_URL);
 const pub = createPublicClient({ chain: sepolia, transport: rpc });
@@ -101,6 +104,9 @@ const resolverAbi = parseAbi([
   "function setAddress(bytes name, uint256 coinType, bytes addressBytes)",
   "function grantSetterRoles(bytes setter, address account) returns (bool)",
 ]);
+// ERC-7930 interoperable address (EVM). The agents' ERC-8004 entries live on HEDERA (chain 296), so that is what ENSIP-25 points at.
+const REG_8004 = "0x8004A818BFB912233c491871b3d84c89A494BD9e";
+const erc7930 = (chainId, addr) => { let r = chainId.toString(16); if (r.length % 2) r = "0" + r; return "0x0001" + "0000" + (r.length / 2).toString(16).padStart(2, "0") + r + "14" + addr.slice(2).toLowerCase(); };
 const dns = (name) => toHex(packetToBytes(normalize(name)));
 const saltOf = (s) => BigInt(keccak256(toBytes(s)));
 const sendTx = async (label, req, { skipSim = false, gas } = {}) => {
@@ -111,8 +117,6 @@ const sendTx = async (label, req, { skipSim = false, gas } = {}) => {
   console.log(`${label}: ${rc.status} https://sepolia.etherscan.io/tx/${hash}`);
   return rc;
 };
-// ERC-7930 interoperable address of the Crucible arena (eip155:11155111): version 0001, type 0000, chainRef len 03 = aa36a7, addr len 14
-const erc7930 = (addr) => "0x" + "0001" + "0000" + "03" + "aa36a7" + "14" + addr.slice(2).toLowerCase();
 const DELEGATED_KEYS = ["agent-context", "agent-endpoint[a2a]"]; // keys an agent may edit itself; everything else is operator-attested
 const parentLabel = () => (dep.ensParent ?? `${LABEL}.eth`).replace(/\.eth$/, "");
 const parentId = () => BigInt(labelhash(parentLabel()));
@@ -137,11 +141,12 @@ if (stage === "subtree") {
   const name = `${label}.${parentLabel()}.eth`;
   const registry = dep.ensUserRegistry;
   const parent = await pub.readContract({ address: ENS.ethRegistry, abi: ethRegAbi, functionName: "getState", args: [parentId()] });
-  const regKey = `agent-registration[${erc7930(dep.arena)}][${agent}]`;
-  const context = JSON.stringify({ kind: "crucible-agent", model, arena: dep.arena, chain: "eip155:11155111", hcsTopic: dep.topicId, verify: "recompute rating from the HCS topic + arena events" });
+  const hid = dep.erc8004?.[label]?.agentId;
+  const regKey = hid ? `agent-registration[${erc7930(296, REG_8004)}][${hid}]` : null;
+  const context = JSON.stringify({ kind: "crucible-agent", persona: model, chain: "hedera:testnet", arena: `eip155:296:${dep.arena}`, auditTopic: dep.topicId });
   const setters = [
     encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dns(name), "agent-context", context] }),
-    encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dns(name), regKey, "1"] }),
+    ...(regKey ? [encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dns(name), regKey, "1"] })] : []),
     encodeFunctionData({ abi: resolverAbi, functionName: "setAddress", args: [dns(name), 60n, agent] }),
   ];
   // 1) the agent's own resolver; the operator administers it
@@ -167,7 +172,7 @@ if (stage === "subtree") {
   const a = dep.ensAgents[label];
   const agentAcct = privateKeyToAccount(norm(env[a.keyEnv]));
   const agentWal = createWalletClient({ account: agentAcct, chain: sepolia, transport: rpc });
-  const regKey = `agent-registration[${erc7930(dep.arena)}][${a.agent}]`;
+  const regKey = `agent-registration[${erc7930(296, REG_8004)}][${dep.erc8004?.[label]?.agentId ?? "0"}]`;
   const call = (key, value) => ({ account: agentAcct, address: a.resolver, abi: resolverAbi, functionName: "setText", args: [dns(a.name), key, value] });
   const value = `updated by the agent itself at ${new Date().toISOString()}`;
   { const { request } = await pub.simulateContract(call("agent-context", value)); const h = await agentWal.writeContract(request); await pub.waitForTransactionReceipt({ hash: h }); console.log("ALLOWED  agent edits \"agent-context\":", `https://sepolia.etherscan.io/tx/${h}`); }
@@ -178,40 +183,4 @@ if (stage === "subtree") {
     const rc = await pub.waitForTransactionReceipt({ hash: h });
     console.log("         mined:", rc.status, `https://sepolia.etherscan.io/tx/${h}`);
   }
-} else if (stage === "link8004") {
-  // ENSIP-25: tie each ENS name to its ERC-8004 Identity Registry entry. The operator attests it (agents cannot edit this key).
-  const REGISTRY_8004 = "0x8004A818BFB912233c491871b3d84c89A494BD9e";
-  for (const [label, a] of Object.entries(dep.ensAgents ?? {})) {
-    const id = dep.erc8004?.[label]?.agentId;
-    if (!id) { console.log(`${a.name}: no ERC-8004 agentId yet (run scripts/erc8004.mjs sepolia first)`); continue; }
-    const key = `agent-registration[${erc7930(REGISTRY_8004)}][${id}]`;
-    await sendTx(`ENSIP-25 ${a.name} -> ERC-8004 #${id}`, { address: a.resolver, abi: resolverAbi, functionName: "setText", args: [dns(a.name), key, "1"] });
-    const back = await pub.getEnsText({ name: a.name, key });
-    console.log(`  resolves via Universal Resolver: ${key.slice(0, 40)}... = ${JSON.stringify(back)}`);
-    save({ ensAgents: { ...dep.ensAgents, [label]: { ...dep.ensAgents[label], erc8004: { registry: REGISTRY_8004, agentId: id } } } });
-  }
-} else if (stage === "prune") {
-  // Crank: any agent the ARENA has marked Pruned loses its name in the subtree (operator holds ROLE_UNREGISTER).
-  // node scripts/ens.mjs prune            -> reads arena status for every agent name, unregisters the pruned ones
-  // node scripts/ens.mjs prune <label> --drill  -> unregisters regardless of arena status (operational drill, labelled)
-  const arenaAbi = JSON.parse(fs.readFileSync("artifacts/contracts/CrucibleArena.sol/CrucibleArena.json", "utf8")).abi;
-  const drill = process.argv.includes("--drill"), only = process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : null;
-  for (const [label, a] of Object.entries(dep.ensAgents ?? {})) {
-    if (only && label !== only) continue;
-    const ag = await pub.readContract({ address: dep.arena, abi: arenaAbi, functionName: "agents", args: [a.agent] });
-    const status = ["None", "Active", "Pruned"][Number(ag[0])];
-    const st = await pub.readContract({ address: dep.ensUserRegistry, abi: userRegAbi, functionName: "getState", args: [BigInt(labelhash(label))] });
-    console.log(`${a.name}: arena=${status} ens=${st.status === 2 ? "registered" : "not registered"}`);
-    if (st.status !== 2 || (status !== "Pruned" && !drill)) continue;
-    await sendTx(`unregister ${a.name}${drill ? " (DRILL, not arena-driven)" : ""}`, { address: dep.ensUserRegistry, abi: userRegAbi, functionName: "unregister", args: [st.tokenId] });
-    const ensAgents = { ...dep.ensAgents }; delete ensAgents[label]; save({ ensAgents, ensPruned: { ...(dep.ensPruned ?? {}), [label]: { ...a, at: new Date().toISOString(), drill } } });
-  }
-} else if (stage === "check") {
-  // resolve everything through the live Universal Resolver (what any ENS-aware app sees)
-  for (const [label, a] of Object.entries(dep.ensAgents ?? {})) {
-    const addr = await pub.getEnsAddress({ name: a.name }).catch((e) => "ERR " + (e.shortMessage ?? e.message).slice(0, 80));
-    const ctx = await pub.getEnsText({ name: a.name, key: "agent-context" }).catch((e) => "ERR " + (e.shortMessage ?? e.message).slice(0, 80));
-    const reg = await pub.getEnsText({ name: a.name, key: `agent-registration[${erc7930(dep.arena)}][${a.agent}]` }).catch((e) => "ERR " + (e.shortMessage ?? e.message).slice(0, 80));
-    console.log(`${a.name}\n  addr    ${addr} ${String(addr).toLowerCase() === a.agent.toLowerCase() ? "(matches agent key)" : ""}\n  context ${ctx}\n  ENSIP-25 link ${reg}`);
-  }
-} else console.log("usage: node scripts/ens.mjs <register|subtree|agent|agent-edit|check>");
+} else console.log("usage: node scripts/ens.mjs <register|subtree|agent|agent-edit>  (maintenance: scripts/ens-tool.ts)");

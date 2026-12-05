@@ -1,20 +1,16 @@
-// Registers each Crucible agent in the ERC-8004 Identity Registry (live on Sepolia and Hedera testnet, same proxy address).
-// Usage: node scripts/erc8004.mjs <sepolia|hedera> [label ...]     (labels default to agenta agentb agentc)
+// Registers each Crucible agent in the ERC-8004 Identity Registry on Hedera testnet.
+// Usage: node scripts/erc8004.mjs [label ...]     (labels default to agenta agentb agentc)
 // The registration file is a fully on-chain data: URI. It is written once, then updated with the assigned agentId.
 import fs from "node:fs";
 import { createPublicClient, createWalletClient, http, parseAbi, parseEventLogs, defineChain } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { sepolia } from "viem/chains";
 import { parse } from "dotenv";
 
 const env = parse(fs.readFileSync(".env"));
-const chainName = process.argv[2];
-if (!["sepolia", "hedera"].includes(chainName)) throw new Error("usage: node scripts/erc8004.mjs <sepolia|hedera> [label ...]");
+const chainName = "hedera"; // the agents live and are rated on Hedera; ENS points at these entries
 const hederaRpc = env.HEDERA_RPC_URL || "https://testnet.hashio.io/api";
-const chain = chainName === "hedera"
-  ? defineChain({ id: 296, name: "Hedera Testnet", nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 }, rpcUrls: { default: { http: [hederaRpc] } } })
-  : sepolia;
-const rpc = http(chainName === "hedera" ? hederaRpc : env.SEPOLIA_RPC_URL);
+const chain = defineChain({ id: 296, name: "Hedera Testnet", nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 }, rpcUrls: { default: { http: [hederaRpc] } } });
+const rpc = http(hederaRpc, { timeout: 30_000, retryCount: 5, retryDelay: 700 });
 const pub = createPublicClient({ chain, transport: rpc });
 const dep = JSON.parse(fs.readFileSync(`deployments/${chainName}.json`, "utf8"));
 const save = (p) => { Object.assign(dep, p); fs.writeFileSync(`deployments/${chainName}.json`, JSON.stringify(dep, null, 2)); };
@@ -32,7 +28,7 @@ const MODELS = { agenta: "lognormal volatility model", agentb: "momentum heurist
 const asUri = (o) => "data:application/json;base64," + Buffer.from(JSON.stringify(o)).toString("base64");
 const registryRef = `eip155:${chain.id}:${REGISTRY}`;
 
-const labels = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(AGENTS);
+const labels = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(AGENTS);
 for (const label of labels) {
   const acct = privateKeyToAccount(norm(env[AGENTS[label]]));
   const wal = createWalletClient({ account: acct, chain, transport: rpc });

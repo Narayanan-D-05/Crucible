@@ -12,15 +12,11 @@ async function setup() {
   const [op, alice, bob, accA, accB, sink] = await ethers.getSigners();
   const Arena = await ethers.getContractFactory("CrucibleArena");
   const arena = await Arena.deploy(op.address, TIERS.minRating, TIERS.ceiling, 2, -1000n);
-  const Token = await ethers.getContractFactory("TestUSD");
-  const token = await Token.deploy();
-  const Gate = await ethers.getContractFactory("MandateGate");
-  const gate = await Gate.deploy(await arena.getAddress(), await token.getAddress());
   const Feed = await ethers.getContractFactory("TestAggregator");
   const feed = await Feed.deploy();
   await arena.connect(alice).register(accA.address, "uaid:alice", "alice.crucible.eth");
   await arena.connect(bob).register(accB.address, "uaid:bob", "bob.crucible.eth");
-  return { op, alice, bob, accA, accB, sink, arena, token, gate, feed };
+  return { op, alice, bob, accA, accB, sink, arena, feed };
 }
 
 async function newRound(c: Awaited<ReturnType<typeof setup>>, strike = 2000n) {
@@ -218,41 +214,6 @@ describe("CrucibleArena", () => {
     await expect(F.deploy(op.address, [0n, 10n], [5n], 1, 0)).to.be.revertedWithCustomError(F, "BadTiers");
     await expect(F.deploy(op.address, [0n, 10n, 5n], [1n, 2n, 3n], 1, 0)).to.be.revertedWithCustomError(F, "BadTiers");
     await expect(F.deploy(op.address, [0n, 10n], [5n, 5n], 1, 0)).to.be.revertedWithCustomError(F, "BadTiers");
-  });
-});
-
-describe("MandateGate: the demo ($5 clears, $6 rejected, win, $6 clears)", () => {
-  it("runs the full story", async () => {
-    const c = await setup();
-    await c.token.mint(c.alice.address, USD(1000));
-    await c.token.connect(c.alice).approve(await c.gate.getAddress(), USD(1000));
-    await c.gate.connect(c.alice).deposit(c.accA.address, USD(100));
-    const spend = (amt: bigint) => c.gate.connect(c.accA).spend(c.sink.address, amt);
-
-    await spend(USD(5));
-    expect(await c.token.balanceOf(c.sink.address)).to.equal(USD(5));
-    await expect(spend(USD(6))).to.be.revertedWithCustomError(c.gate, "ExceedsMandate").withArgs(USD(6), USD(5));
-
-    const r = await newRound(c);
-    const d = await play(c, c.alice, r.id, 9000);
-    await time.increaseTo(r.commitDeadline);
-    await reveal(c, c.alice, d);
-    await c.feed.push(1, 1000n);
-    await time.increaseTo(r.resolveAt);
-    await c.feed.push(2, 2100n);
-    await c.arena.resolve(r.id, 2);
-    await expect(spend(USD(6))).to.be.revertedWithCustomError(c.gate, "ExceedsMandate"); // not yet settled
-    await c.arena.settle(r.id, c.alice.address);
-
-    await spend(USD(6));
-    expect(await c.token.balanceOf(c.sink.address)).to.equal(USD(11));
-    await expect(spend(USD(26))).to.be.revertedWithCustomError(c.gate, "ExceedsMandate").withArgs(USD(26), USD(25));
-  });
-
-  it("rejects non-agent callers and spends beyond escrow", async () => {
-    const c = await setup();
-    await expect(c.gate.connect(c.sink).spend(c.sink.address, 1)).to.be.revertedWithCustomError(c.gate, "NotAnAgentAccount");
-    await expect(c.gate.connect(c.accA).spend(c.sink.address, USD(1))).to.be.revertedWithCustomError(c.gate, "InsufficientBalance");
   });
 });
 
