@@ -33,6 +33,15 @@ export const PERSONAS: Persona[] = [
     brief: "You are Skeptic. You distrust point estimates from short windows. Start from the model probability and shrink it toward 50% by roughly a third. Say what makes the estimate uncertain." },
 ];
 
+/** Retries a flaky network call. Public RPC and mirror endpoints fail transiently; a live round must outlast that. */
+async function retry<T>(label: string, fn: () => Promise<T>, tries = 6): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    try { return await fn(); } catch (e) { last = e; await sleep(1500 * (i + 1)); }
+  }
+  throw new Error(`${label} kept failing: ${String((last as any)?.shortMessage ?? (last as any)?.message ?? last)}`);
+}
+
 const SYSTEM = "You are a forecasting agent in a competition scored on calibration, so overconfidence is punished. Use only the numbers you are given; do not invent data. Write 2 short sentences of reasoning that cite specific numbers, then give your probability that the answer is YES.";
 
 export class Live {
@@ -72,12 +81,12 @@ export class Live {
   // ------------------------------------------------------------------------------------------------ helpers
   private async send(who: string, address: Hex, abi: any, fn: string, args: any[], label: string, id: string, value = 0n, gas?: bigint) {
     const hash = await wallet(who).writeContract({ address, abi, functionName: fn, args, value, ...(gas ? { gas } : {}) } as any);
-    const rc = await pub.waitForTransactionReceipt({ hash });
+    const rc = await retry(`${label}: waiting for the receipt`, () => pub.waitForTransactionReceipt({ hash }));
     this.emit("tx", { id, label, hash, url: explorer(hash), status: rc.status });
     if (rc.status !== "success" && !gas) throw new Error(`${label} reverted`);
     return rc;
   }
-  private async chainNow() { return Number((await pub.getBlock()).timestamp); }
+  private async chainNow() { return retry("chain time", async () => Number((await pub.getBlock()).timestamp)); }
   private async waitChain(ts: number, phase: string) {
     for (;;) {
       const n = await this.chainNow();
@@ -112,6 +121,15 @@ export class Live {
       const ready = await llmReady(this.cfg);
       if (!ready.ok) throw new Error(`language model not ready: ${ready.detail}`);
       this.emit("phase", { phase: "setup", detail: `Three agents, one real round. Model: ${this.cfg.model}` });
+      // agents pay real gas and fees; the operator keeps their wallets topped up so a round never stalls halfway
+      for (const p of PERSONAS) {
+        const addr = account(p.key).address as Hex;
+        if ((await pub.getBalance({ address: addr })) < parseEther("3")) {
+          const h = await wallet("DEPLOYER_KEY").sendTransaction({ to: addr, value: parseEther("4") } as any);
+          await pub.waitForTransactionReceipt({ hash: h });
+          this.emit("tx", { id: p.id, label: "operator topped up gas (4 HBAR)", hash: h, url: explorer(h), status: "success" });
+        }
+      }
       const before = (await this.state()).agents;
       this.emit("agents", { agents: before });
 
@@ -178,15 +196,15 @@ export class Live {
       this.emit("phase", { phase: "oracle", detail: "Waiting for the first Chainlink update at or after the deadline." });
       await this.waitChain(resolveAt, "oracle");
       let feedRound: bigint | null = null;
-      const deadline = Date.now() + 20 * 60_000;
+      const deadline = Date.now() + 60 * 60_000; // measured on this feed: median gap 4.5 min, p90 17.5 min, max 51 min
       while (feedRound === null) {
-        if (Date.now() > deadline) throw new Error("Chainlink did not update within 20 minutes");
-        const [id, ans, , upd] = await pub.readContract({ address: FEED, abi: feedAbi, functionName: "latestRoundData" });
+        if (Date.now() > deadline) throw new Error("Chainlink did not update within 60 minutes");
+        const [id, ans, , upd] = await retry("Chainlink feed", () => pub.readContract({ address: FEED, abi: feedAbi, functionName: "latestRoundData" }));
         this.emit("feed", { price: Number(ans) / 1e8, updatedAt: Number(upd), resolveAt, waiting: Number(upd) < resolveAt });
         if (Number(upd) >= resolveAt) {
           let r = id;
           for (;;) {
-            const prev = await pub.readContract({ address: FEED, abi: feedAbi, functionName: "getRoundData", args: [r - 1n] });
+            const prev = await retry("Chainlink feed", () => pub.readContract({ address: FEED, abi: feedAbi, functionName: "getRoundData", args: [r - 1n] }));
             if (Number(prev[3]) < resolveAt) break;
             r -= 1n;
           }

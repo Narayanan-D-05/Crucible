@@ -33,8 +33,10 @@ const hederaTestnet = defineChain({
 });
 const chain = CHAIN === "hedera" ? hederaTestnet : sepolia;
 const rpcUrl = CHAIN === "hedera" ? hederaRpc : env.SEPOLIA_RPC_URL;
-export const pub = createPublicClient({ chain, transport: http(rpcUrl) });
-export const wallet = (name: string) => createWalletClient({ account: account(name), chain, transport: http(rpcUrl) });
+// public RPCs (Hashio especially) drop or stall requests now and then: allow a longer timeout and several retries
+const transport = () => http(rpcUrl, { timeout: 30_000, retryCount: 5, retryDelay: 700 });
+export const pub = createPublicClient({ chain, transport: transport() });
+export const wallet = (name: string) => createWalletClient({ account: account(name), chain, transport: transport() });
 
 // Chainlink feeds. Both verified on-chain: AggregatorV3, adjacent rounds. Sepolia ETH/USD, Hedera testnet HBAR/USD.
 export const FEED: Hex = CHAIN === "hedera" ? "0x59bC155EB6c6C415fE43255aF66EcF0523c92B4a" : "0x694AA1769357215DE4FAC081bf1f309aDC325306";
