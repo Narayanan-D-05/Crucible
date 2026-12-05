@@ -1,0 +1,374 @@
+data: {"t":"phase","at":1796503531878,"phase":"setup","detail":"Three agents, one real round. Model: qwen3.5:4b"}
+
+data: {"t":"agents","at":1796503534008,"agents":[{"id":"A","name":"Quant","ens":"agenta.crucibleagents.eth","address":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE","rating":1274,"rounds":3,"mandateHbar":1},{"id":"B","name":"Trend","ens":"agentb.crucibleagents.eth","address":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7","rating":1752,"rounds":3,"mandateHbar":5},{"id":"C","name":"Skeptic","ens":"agentc.crucibleagents.eth","address":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d","rating":-1089,"rounds":3,"mandateHbar":1}]}
+
+data: {"t":"phase","at":1796503537999,"phase":"round","detail":"The operator opens a round on a live Chainlink feed."}
+
+data: {"t":"tx","at":1796503542842,"id":"operator","label":"open round","hash":"0xa8d24138787197356c80d160ffde8a98bd2225950eac726284f99a944e86e668","url":"https://hashscan.io/testnet/transaction/0xa8d24138787197356c80d160ffde8a98bd2225950eac726284f99a944e86e668","status":"success"}
+
+data: {"t":"round","at":1796503543191,"roundId":4,"question":"Will Chainlink HBAR/USD be at or above $0.0462 at 20:51 UTC?","spot":0.04644294,"strike":0.0462,"factor":0.995,"commitDeadline":1796503801,"revealDeadline":1796503901,"resolveAt":1796503901}
+
+data: {"t":"phase","at":1796503543191,"phase":"think","detail":"Each agent reads the market and reasons. Nothing is shared between them."}
+
+data: {"t":"agent","at":1796503543548,"id":"B","status":"Thinking","features":{"pBase":0.8039268349543841,"z":-0.8557313062682919,"sigmaAnnual":1.7975704894348377,"trend10":1.2606854984211235,"change1hPct":2.2936196081195415,"source":"estimated from the last 40 Chainlink updates"}}
+
+data: {"t":"agent","at":1796503543566,"id":"A","status":"Buying a volatility quote from a third-party service (x402)"}
+
+data: {"t":"agent","at":1796503543577,"id":"C","status":"Thinking","features":{"pBase":0.8039268349543841,"z":-0.8557313062682919,"sigmaAnnual":1.7975704894348377,"trend10":1.2606854984211235,"change1hPct":2.2936196081195415,"source":"estimated from the last 40 Chainlink updates"}}
+
+data: {"t":"tx","at":1796503552126,"id":"A","label":"bought a volatility quote for 0.01 HBAR","hash":"0.0.7162784@1796503540.486661719","url":"https://hashscan.io/testnet/transaction/0.0.7162784@1796503540.486661719","status":"success"}
+
+data: {"t":"agent","at":1796503553643,"id":"A","status":"Thinking","features":{"pBase":0.8469780022033705,"z":-1.0235582829323504,"sigmaAnnual":1.5277000000000003,"trend10":1.2606854984211235,"change1hPct":2.2936196081195415,"source":"bought from oracle7.lien.eth"}}
+
+data: {"t":"thought","at":1796503562106,"id":"B","text":"Starting"}
+
+data: {"t":"thought","at":1796503562232,"id":"B","text":"Starting with the base model probability of 8"}
+
+data: {"t":"thought","at":1796503562365,"id":"B","text":"Starting with the base model probability of 80.4%, I am leaning toward"}
+
+data: {"t":"thought","at":1796503562498,"id":"B","text":"Starting with the base model probability of 80.4%, I am leaning toward YES based on the strong +2."}
+
+data: {"t":"thought","at":1796503562667,"id":"B","text":"Starting with the base model probability of 80.4%, I am leaning toward YES based on the strong +2.29% hourly momentum."}
+
+data: {"t":"thought","at":1796503563369,"id":"B","text":"Starting with the base model probability of 80.4%, I am leaning toward YES based on the strong +2.29% hourly momentum."}
+
+data: {"t":"decision","at":1796503563370,"id":"B","probBps":8500,"reasoning":"Starting with the base model probability of 80.4%, I am leaning toward YES based on the strong +2.29% hourly momentum.","model":"qwen3.5:4b","ms":19821,"modelProb":80}
+
+data: {"t":"agent","at":1796503563379,"id":"B","status":"Sealing its forecast"}
+
+data: {"t":"thought","at":1796503564021,"id":"C","text":"The"}
+
+data: {"t":"thought","at":1796503564154,"id":"C","text":"The estimated volatility of 1.80"}
+
+data: {"t":"thought","at":1796503564289,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move"}
+
+data: {"t":"thought","at":1796503564425,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61%"}
+
+data: {"t":"thought","at":1796503564547,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the"}
+
+data: {"t":"thought","at":1796503564678,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86"}
+
+data: {"t":"thought","at":1796503564807,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price."}
+
+data: {"t":"thought","at":1796503564942,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price. As a skeptic, I distrust the model"}
+
+data: {"t":"thought","at":1796503565065,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price. As a skeptic, I distrust the model's 80.4%"}
+
+data: {"t":"thought","at":1796503565201,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price. As a skeptic, I distrust the model's 80.4% probability given such limited data and will shrink"}
+
+data: {"t":"thought","at":1796503565433,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price. As a skeptic, I distrust the model's 80.4% probability given such limited data and will shrink it significantly toward neutrality."}
+
+data: {"t":"thought","at":1796503565772,"id":"C","text":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price. As a skeptic, I distrust the model's 80.4% probability given such limited data and will shrink it significantly toward neutrality."}
+
+data: {"t":"decision","at":1796503565772,"id":"C","probBps":5300,"reasoning":"The estimated volatility of 1.80% annualized implies a standard deviation move of only 0.61% over this short window, yet the strike is already 0.86 standard deviations away from the current price. As a skeptic, I distrust the model's 80.4% probability given such limited data and will shrink it significantly toward neutrality.","model":"qwen3.5:4b","ms":22195,"modelProb":80}
+
+data: {"t":"agent","at":1796503565775,"id":"C","status":"Sealing its forecast"}
+
+data: {"t":"thought","at":1796503566564,"id":"A","text":"The"}
+
+data: {"t":"thought","at":1796503566703,"id":"A","text":"The model's 84.7%"}
+
+data: {"t":"thought","at":1796503566847,"id":"A","text":"The model's 84.7% probability already accounts for the 1."}
+
+data: {"t":"thought","at":1796503566973,"id":"A","text":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and"}
+
+data: {"t":"thought","at":1796503567102,"id":"A","text":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and the current price being just 0"}
+
+data: {"t":"thought","at":1796503567237,"id":"A","text":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and the current price being just 0.52% above the strike,"}
+
+data: {"t":"thought","at":1796503567372,"id":"A","text":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and the current price being just 0.52% above the strike, while ignoring the strong recent upward momentum of"}
+
+data: {"t":"thought","at":1796503567499,"id":"A","text":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and the current price being just 0.52% above the strike, while ignoring the strong recent upward momentum of +2.29%."}
+
+data: {"t":"thought","at":1796503568192,"id":"A","text":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and the current price being just 0.52% above the strike, while ignoring the strong recent upward momentum of +2.29%."}
+
+data: {"t":"decision","at":1796503568193,"id":"A","probBps":8400,"reasoning":"The model's 84.7% probability already accounts for the 1.53% annualized volatility and the current price being just 0.52% above the strike, while ignoring the strong recent upward momentum of +2.29%.","model":"qwen3.5:4b","ms":14549,"modelProb":85}
+
+data: {"t":"agent","at":1796503568196,"id":"A","status":"Sealing its forecast"}
+
+data: {"t":"tx","at":1796503569620,"id":"B","label":"sealed forecast on-chain","hash":"0xe6785081a1477d568fdd531fe9d4b5b130a4a1673d4dd582d6f97caddc783a1a","url":"https://hashscan.io/testnet/transaction/0xe6785081a1477d568fdd531fe9d4b5b130a4a1673d4dd582d6f97caddc783a1a","status":"success"}
+
+data: {"t":"hcs","at":1796503571107,"id":"B","label":"fingerprint on the audit topic","sequence":37,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796503571107,"id":"B","status":"Sealed. Waiting for the others"}
+
+data: {"t":"tx","at":1796503572165,"id":"C","label":"sealed forecast on-chain","hash":"0xbd2239283359a15163a7a9a12c7472542b5b45422c42d48e61210951d4f01646","url":"https://hashscan.io/testnet/transaction/0xbd2239283359a15163a7a9a12c7472542b5b45422c42d48e61210951d4f01646","status":"success"}
+
+data: {"t":"hcs","at":1796503573028,"id":"C","label":"fingerprint on the audit topic","sequence":38,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796503573028,"id":"C","status":"Sealed. Waiting for the others"}
+
+data: {"t":"tx","at":1796503574859,"id":"A","label":"sealed forecast on-chain","hash":"0xa2f12c15bcb5b423647ed071f681e557be2e1ccc69d98d9c00a0b99ad217307a","url":"https://hashscan.io/testnet/transaction/0xa2f12c15bcb5b423647ed071f681e557be2e1ccc69d98d9c00a0b99ad217307a","status":"success"}
+
+data: {"t":"hcs","at":1796503577528,"id":"A","label":"fingerprint on the audit topic","sequence":39,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796503577528,"id":"A","status":"Sealed. Waiting for the others"}
+
+data: {"t":"phase","at":1796503577528,"phase":"seal","detail":"Everyone has sealed. Waiting for the commit deadline."}
+
+data: {"t":"tick","at":1796503577883,"phase":"seal","remaining":229}
+
+data: {"t":"tick","at":1796503583105,"phase":"seal","remaining":223}
+
+data: {"t":"tick","at":1796503587674,"phase":"seal","remaining":219}
+
+data: {"t":"tick","at":1796503592109,"phase":"seal","remaining":215}
+
+data: {"t":"tick","at":1796503597014,"phase":"seal","remaining":211}
+
+data: {"t":"tick","at":1796503601400,"phase":"seal","remaining":206}
+
+data: {"t":"tick","at":1796503605884,"phase":"seal","remaining":200}
+
+data: {"t":"tick","at":1796503610488,"phase":"seal","remaining":196}
+
+data: {"t":"tick","at":1796503614865,"phase":"seal","remaining":192}
+
+data: {"t":"tick","at":1796503619364,"phase":"seal","remaining":188}
+
+data: {"t":"tick","at":1796503623799,"phase":"seal","remaining":184}
+
+data: {"t":"tick","at":1796503628345,"phase":"seal","remaining":178}
+
+data: {"t":"tick","at":1796503632816,"phase":"seal","remaining":174}
+
+data: {"t":"tick","at":1796503637418,"phase":"seal","remaining":170}
+
+data: {"t":"tick","at":1796503641890,"phase":"seal","remaining":166}
+
+data: {"t":"tick","at":1796503646881,"phase":"seal","remaining":162}
+
+data: {"t":"tick","at":1796503654575,"phase":"seal","remaining":153}
+
+data: {"t":"tick","at":1796503658944,"phase":"seal","remaining":147}
+
+data: {"t":"tick","at":1796503663401,"phase":"seal","remaining":143}
+
+data: {"t":"tick","at":1796503667829,"phase":"seal","remaining":139}
+
+data: {"t":"tick","at":1796503674529,"phase":"seal","remaining":133}
+
+data: {"t":"tick","at":1796503678903,"phase":"seal","remaining":129}
+
+data: {"t":"tick","at":1796503683417,"phase":"seal","remaining":123}
+
+data: {"t":"tick","at":1796503688071,"phase":"seal","remaining":119}
+
+data: {"t":"tick","at":1796503692439,"phase":"seal","remaining":115}
+
+data: {"t":"tick","at":1796503696907,"phase":"seal","remaining":111}
+
+data: {"t":"tick","at":1796503703777,"phase":"seal","remaining":104}
+
+data: {"t":"tick","at":1796503708133,"phase":"seal","remaining":98}
+
+data: {"t":"tick","at":1796503712718,"phase":"seal","remaining":94}
+
+data: {"t":"tick","at":1796503717369,"phase":"seal","remaining":90}
+
+data: {"t":"tick","at":1796503721790,"phase":"seal","remaining":86}
+
+data: {"t":"tick","at":1796503726243,"phase":"seal","remaining":80}
+
+data: {"t":"tick","at":1796503730689,"phase":"seal","remaining":76}
+
+data: {"t":"tick","at":1796503735123,"phase":"seal","remaining":72}
+
+data: {"t":"tick","at":1796503739562,"phase":"seal","remaining":68}
+
+data: {"t":"tick","at":1796503744090,"phase":"seal","remaining":62}
+
+data: {"t":"tick","at":1796503748606,"phase":"seal","remaining":58}
+
+data: {"t":"tick","at":1796503753053,"phase":"seal","remaining":53}
+
+data: {"t":"tick","at":1796503757474,"phase":"seal","remaining":49}
+
+data: {"t":"tick","at":1796503761942,"phase":"seal","remaining":45}
+
+data: {"t":"tick","at":1796503766384,"phase":"seal","remaining":41}
+
+data: {"t":"tick","at":1796503770808,"phase":"seal","remaining":37}
+
+data: {"t":"tick","at":1796503775268,"phase":"seal","remaining":31}
+
+data: {"t":"tick","at":1796503779727,"phase":"seal","remaining":29}
+
+data: {"t":"tick","at":1796503784203,"phase":"seal","remaining":23}
+
+data: {"t":"tick","at":1796503788701,"phase":"seal","remaining":19}
+
+data: {"t":"tick","at":1796503793065,"phase":"seal","remaining":15}
+
+data: {"t":"tick","at":1796503797503,"phase":"seal","remaining":9}
+
+data: {"t":"tick","at":1796503802462,"phase":"seal","remaining":5}
+
+data: {"t":"tick","at":1796503806887,"phase":"seal","remaining":0}
+
+data: {"t":"phase","at":1796503811363,"phase":"reveal","detail":"Reveal window. Each agent shows its probability and reasoning."}
+
+data: {"t":"tx","at":1796503817096,"id":"C","label":"revealed on-chain","hash":"0x873c851c0458615c7ec00624acfbcd1df651fc86b181ceaba46e37dff90dcd99","url":"https://hashscan.io/testnet/transaction/0x873c851c0458615c7ec00624acfbcd1df651fc86b181ceaba46e37dff90dcd99","status":"success"}
+
+data: {"t":"tx","at":1796503817144,"id":"A","label":"revealed on-chain","hash":"0xdbd6ddfb0233fe7792d4ae924e0113de89228b7400a0d6f475a20a6977486a7f","url":"https://hashscan.io/testnet/transaction/0xdbd6ddfb0233fe7792d4ae924e0113de89228b7400a0d6f475a20a6977486a7f","status":"success"}
+
+data: {"t":"tx","at":1796503817312,"id":"B","label":"revealed on-chain","hash":"0x308c780aae514f4fd941668198534415dc1c4d6e7a76ece31d61239ef7761451","url":"https://hashscan.io/testnet/transaction/0x308c780aae514f4fd941668198534415dc1c4d6e7a76ece31d61239ef7761451","status":"success"}
+
+data: {"t":"hcs","at":1796503819077,"id":"A","label":"reasoning published on the audit topic","sequence":41,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796503819077,"id":"A","status":"Revealed"}
+
+data: {"t":"hcs","at":1796503819138,"id":"B","label":"reasoning published on the audit topic","sequence":42,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796503819139,"id":"B","status":"Revealed"}
+
+data: {"t":"hcs","at":1796503819381,"id":"C","label":"reasoning published on the audit topic","sequence":40,"url":"https://hashscan.io/testnet/topic/0.0.11744925"}
+
+data: {"t":"agent","at":1796503819381,"id":"C","status":"Revealed"}
+
+data: {"t":"phase","at":1796503819381,"phase":"oracle","detail":"Waiting for the first Chainlink update at or after the deadline."}
+
+data: {"t":"tick","at":1796503819718,"phase":"oracle","remaining":88}
+
+data: {"t":"tick","at":1796503824169,"phase":"oracle","remaining":82}
+
+data: {"t":"tick","at":1796503829028,"phase":"oracle","remaining":78}
+
+data: {"t":"tick","at":1796503833483,"phase":"oracle","remaining":74}
+
+data: {"t":"tick","at":1796503837828,"phase":"oracle","remaining":70}
+
+data: {"t":"tick","at":1796503842340,"phase":"oracle","remaining":66}
+
+data: {"t":"tick","at":1796503846902,"phase":"oracle","remaining":59}
+
+data: {"t":"tick","at":1796503851245,"phase":"oracle","remaining":56}
+
+data: {"t":"tick","at":1796503855666,"phase":"oracle","remaining":51}
+
+data: {"t":"tick","at":1796503860132,"phase":"oracle","remaining":47}
+
+data: {"t":"tick","at":1796503864507,"phase":"oracle","remaining":43}
+
+data: {"t":"tick","at":1796503869020,"phase":"oracle","remaining":37}
+
+data: {"t":"tick","at":1796503873620,"phase":"oracle","remaining":33}
+
+data: {"t":"tick","at":1796503878207,"phase":"oracle","remaining":29}
+
+data: {"t":"tick","at":1796503882558,"phase":"oracle","remaining":25}
+
+data: {"t":"tick","at":1796503887035,"phase":"oracle","remaining":19}
+
+data: {"t":"tick","at":1796503892305,"phase":"oracle","remaining":15}
+
+data: {"t":"tick","at":1796503896875,"phase":"oracle","remaining":11}
+
+data: {"t":"tick","at":1796503901677,"phase":"oracle","remaining":7}
+
+data: {"t":"tick","at":1796503906144,"phase":"oracle","remaining":0}
+
+data: {"t":"feed","at":1796503911057,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503921530,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503931970,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503942447,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503952922,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503963417,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503973886,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503984319,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796503994793,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504005243,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504015768,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504026215,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504036738,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504047104,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504057602,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504068085,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504078444,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504088938,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504099358,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504109705,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504120133,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504130703,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504141148,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504151628,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504162096,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504172568,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504184318,"price":0.04644294,"updatedAt":1796503109,"resolveAt":1796503901,"waiting":true}
+
+data: {"t":"feed","at":1796504194759,"price":0.0467,"updatedAt":1796504188,"resolveAt":1796503901,"waiting":false}
+
+data: {"t":"tx","at":1796504199785,"id":"operator","label":"resolved from the Chainlink round","hash":"0x122b21a20b1daa3647d57e52e67bb4361a207fe9d0ca69098adcd5845918f01e","url":"https://hashscan.io/testnet/transaction/0x122b21a20b1daa3647d57e52e67bb4361a207fe9d0ca69098adcd5845918f01e","status":"success"}
+
+data: {"t":"resolved","at":1796504200174,"outcome":"YES","answer":0.0467,"strike":0.0462}
+
+data: {"t":"phase","at":1796504200174,"phase":"score","detail":"Calibration scores are written on-chain, then each rating sets a spending ceiling."}
+
+data: {"t":"tx","at":1796504207820,"id":"B","label":"scored Trend","hash":"0xbef545ee27d1b93d04472aa68de8632c55f2a6d3e0d4510567a07a549a475d6d","url":"https://hashscan.io/testnet/transaction/0xbef545ee27d1b93d04472aa68de8632c55f2a6d3e0d4510567a07a549a475d6d","status":"success"}
+
+data: {"t":"tx","at":1796504212397,"id":"C","label":"scored Skeptic","hash":"0x1cc92174d19faaab5abf2822b7a9f82743badaf56ff3a32a2d2f2c50b9c7a970","url":"https://hashscan.io/testnet/transaction/0x1cc92174d19faaab5abf2822b7a9f82743badaf56ff3a32a2d2f2c50b9c7a970","status":"success"}
+
+data: {"t":"tx","at":1796504218350,"id":"A","label":"scored Quant","hash":"0xd1fd0aff4813e63d892deb8b88dc83d8c359b7a675da50d9c38d44ce374bbcf9","url":"https://hashscan.io/testnet/transaction/0xd1fd0aff4813e63d892deb8b88dc83d8c359b7a675da50d9c38d44ce374bbcf9","status":"success"}
+
+data: {"t":"ratings","at":1796504220226,"agents":[{"id":"A","name":"Quant","ens":"agenta.crucibleagents.eth","address":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE","rating":3518,"rounds":4,"mandateHbar":5,"before":{"id":"A","name":"Quant","ens":"agenta.crucibleagents.eth","address":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE","rating":1274,"rounds":3,"mandateHbar":1}},{"id":"B","name":"Trend","ens":"agentb.crucibleagents.eth","address":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7","rating":4027,"rounds":4,"mandateHbar":25,"before":{"id":"B","name":"Trend","ens":"agentb.crucibleagents.eth","address":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7","rating":1752,"rounds":3,"mandateHbar":5}},{"id":"C","name":"Skeptic","ens":"agentc.crucibleagents.eth","address":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d","rating":-798,"rounds":4,"mandateHbar":1,"before":{"id":"C","name":"Skeptic","ens":"agentc.crucibleagents.eth","address":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d","rating":-1089,"rounds":3,"mandateHbar":1}}]}
+
+data: {"t":"phase","at":1796504220226,"phase":"spend","detail":"Each agent now tries to spend 2 HBAR. The gate decides from its rating alone."}
+
+data: {"t":"tx","at":1796504227327,"id":"A","label":"spent 2 HBAR","hash":"0x8510259d5c3aa0d91d321e6a5134bc14159b95de24bef6b784e639bfef6e11c0","url":"https://hashscan.io/testnet/transaction/0x8510259d5c3aa0d91d321e6a5134bc14159b95de24bef6b784e639bfef6e11c0","status":"success"}
+
+data: {"t":"spend","at":1796504227327,"id":"A","amountHbar":2,"ceilingHbar":5,"accepted":true}
+
+data: {"t":"tx","at":1796504234484,"id":"B","label":"spent 2 HBAR","hash":"0x3e8e30576ed415f0ed4edf0914e0214b14fbbf1641f0006c38e5ad743e3fb8e5","url":"https://hashscan.io/testnet/transaction/0x3e8e30576ed415f0ed4edf0914e0214b14fbbf1641f0006c38e5ad743e3fb8e5","status":"success"}
+
+data: {"t":"spend","at":1796504234484,"id":"B","amountHbar":2,"ceilingHbar":25,"accepted":true}
+
+data: {"t":"tx","at":1796504240991,"id":"C","label":"2 HBAR refused (reverted)","hash":"0x5efce63af19bace39a39aead812df95f075c51f1fcd3f84daebf71831b3e11d2","url":"https://hashscan.io/testnet/transaction/0x5efce63af19bace39a39aead812df95f075c51f1fcd3f84daebf71831b3e11d2","status":"reverted"}
+
+data: {"t":"spend","at":1796504240992,"id":"C","amountHbar":2,"ceilingHbar":1,"accepted":false}
+
+data: {"t":"phase","at":1796504240992,"phase":"ens","detail":"Publishing each rating to the agent's ENS name, then checking the name and the Hedera registry agree."}
+
+data: {"t":"ens","at":1796504259698,"id":"A","name":"agenta.crucibleagents.eth","url":"https://sepolia.etherscan.io/tx/0x07d30914d74dde2b04bd44c38a0905256e15864e5e54f4dcb3ba618fe654ca01","rating":3518,"ceilingHbar":5}
+
+data: {"t":"identity","at":1796504261914,"id":"A","ok":true,"checks":[{"name":"ENS name resolves to an address","ok":true,"detail":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE"},{"name":"address is the agent's key","ok":true,"detail":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE"},{"name":"ENS record links to the Hedera registry entry (ENSIP-25)","ok":true,"detail":"agent #390 in the ERC-8004 registry on Hedera"},{"name":"registry entry is owned by the same address","ok":true,"detail":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE"},{"name":"registry entry points back at the ENS name","ok":true,"detail":"agenta.crucibleagents.eth"},{"name":"ENS rating record matches the Hedera arena","ok":true,"detail":"ENS 3518 vs arena 3518"}]}
+
+data: {"t":"ens","at":1796504274207,"id":"B","name":"agentb.crucibleagents.eth","url":"https://sepolia.etherscan.io/tx/0x1f3be06b3440a424fc99d22a28e5bc6aaeb885117b68ae82db75029cc7e0056f","rating":4027,"ceilingHbar":25}
+
+data: {"t":"identity","at":1796504280138,"id":"B","ok":true,"checks":[{"name":"ENS name resolves to an address","ok":true,"detail":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7"},{"name":"address is the agent's key","ok":true,"detail":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7"},{"name":"ENS record links to the Hedera registry entry (ENSIP-25)","ok":true,"detail":"agent #391 in the ERC-8004 registry on Hedera"},{"name":"registry entry is owned by the same address","ok":true,"detail":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7"},{"name":"registry entry points back at the ENS name","ok":true,"detail":"agentb.crucibleagents.eth"},{"name":"ENS rating record matches the Hedera arena","ok":true,"detail":"ENS 4027 vs arena 4027"}]}
+
+data: {"t":"ens","at":1796504296264,"id":"C","name":"agentc.crucibleagents.eth","url":"https://sepolia.etherscan.io/tx/0x2ed40ca2a197307f3a8d8ccbc666430cca29283a8f73d9938940af586122fdfc","rating":-798,"ceilingHbar":1}
+
+data: {"t":"identity","at":1796504305293,"id":"C","ok":true,"checks":[{"name":"ENS name resolves to an address","ok":true,"detail":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d"},{"name":"address is the agent's key","ok":true,"detail":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d"},{"name":"ENS record links to the Hedera registry entry (ENSIP-25)","ok":true,"detail":"agent #392 in the ERC-8004 registry on Hedera"},{"name":"registry entry is owned by the same address","ok":true,"detail":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d"},{"name":"registry entry points back at the ENS name","ok":true,"detail":"agentc.crucibleagents.eth"},{"name":"ENS rating record matches the Hedera arena","ok":true,"detail":"ENS -798 vs arena -798"}]}
+
+data: {"t":"phase","at":1796504305293,"phase":"verify","detail":"Recomputing every rating from the public audit topic and the chain."}
+
+data: {"t":"verify","at":1796504322985,"verdicts":[{"id":"A","ok":true,"recomputed":3518,"onChain":3518},{"id":"B","ok":true,"recomputed":4027,"onChain":4027},{"id":"C","ok":true,"recomputed":-798,"onChain":-798}]}
+
+data: {"t":"done","at":1796504322986,"roundId":4,"outcome":"YES","ratings":[{"id":"A","name":"Quant","ens":"agenta.crucibleagents.eth","address":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE","rating":3518,"rounds":4,"mandateHbar":5},{"id":"B","name":"Trend","ens":"agentb.crucibleagents.eth","address":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7","rating":4027,"rounds":4,"mandateHbar":25},{"id":"C","name":"Skeptic","ens":"agentc.crucibleagents.eth","address":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d","rating":-798,"rounds":4,"mandateHbar":1}]}
+

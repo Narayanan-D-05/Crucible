@@ -90,10 +90,11 @@ produce future timestamps on demand). The real feed, HCS, x402, ENS and the paid
 | 1 | 4% below | YES | 97%, +2,491 | 90%, +2,400 | 50%, 0 |
 | 2 (live) | 0.5% below | YES | 79%, +2,059 | 68%, +1,476 | 60%, +900 |
 | 3 (live) | 0.5% above | YES at $0.04620247 vs $0.0462 | 24%, -3,276 | 32%, -2,124 | 33%, -1,989 |
+| 4 (live, ENS step included) | 0.5% below | YES at $0.0467 vs $0.0462 | 84%, +2,244 | 85%, +2,275 | 53%, +291 |
 
-Ratings after each round: Quant 2,491 then 4,550 then 1,274; Trend 2,400 then 3,876 then 1,752; Skeptic 0 then 900 then -1,089. Quant's ceiling went 1, 5, 25, then back to 1 HBAR.
-In round 3 the 2 HBAR finale spend cleared for Trend (ceiling 5) and was refused for Quant and Skeptic (ceiling 1). `verify` recomputed every rating from HCS plus chain state and it equalled the on-chain value.
-The ENS round trip passes for all three agents: name resolves, record links to the Hedera entry, the entry is owned by the same key and points back, and the published rating equals the arena's.
+Ratings after each round: Quant 2,491, 4,550, 1,274, 3,518; Trend 2,400, 3,876, 1,752, 4,027; Skeptic 0, 900, -1,089, -798. Quant's ceiling went 1, 5, 25, 1 and then 5 HBAR; Trend's reached 25 HBAR in round 4.
+In the finale of round 4 a 2 HBAR spend cleared for Quant (ceiling 5) and Trend (ceiling 25) and was refused for Skeptic (ceiling 1); in round 3 it cleared only for Trend. `verify` recomputed every rating from HCS plus chain state and it equalled the on-chain value, every round.
+Round 2 was finished with `scripts/finish-round.ts` after the first live server run stopped on an RPC timeout (the server now retries). From round 4 the live round itself publishes each rating to the agent's ENS name and runs the identity check: all three agents passed 6 of 6 checks (name resolves, record links to the Hedera entry, same owner, entry points back, published rating equals the arena's).
 
 Chainlink HBAR/USD on Hedera testnet, over 150 consecutive updates (18.5 hours): median gap 269 s, 90th percentile 1,050 s, maximum 3,060 s. A round resolves a few minutes after its deadline typically, and occasionally takes much longer.
 
