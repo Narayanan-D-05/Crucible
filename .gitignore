@@ -1,0 +1,14 @@
+node_modules/
+.env
+artifacts/
+cache/
+typechain-types/
+dist/
+# in-flight round state holds unrevealed nonces
+deployments/round-state.json
+# lockfile is >1000 lines; add separately if wanted
+package-lock.json
+# third-party reference copies (sources documented in README)
+vendor/
+# live logs still being written
+round-hedera1.log
