@@ -9,8 +9,8 @@ interface ICrucibleArenaNative {
 }
 
 /// @title MandateGateNative
-/// @notice Native-currency variant of MandateGate (for chains where Bloxchain is not deployed, e.g. Hedera EVM).
-///         The agent's account calls spend(); amounts above the agent's earned ceiling revert.
+/// @notice Holds escrowed native currency per account. The agent's account calls spend(); amounts above the agent's earned
+///         ceiling revert, so authority follows the rating and nothing else.
 /// @dev Units are the chain's native in-contract unit: tinybars on Hedera (msg.value is tinybars inside contracts,
 ///      18-decimal weibars only on JSON-RPC), wei elsewhere. Tier ceilings are set in the same unit at arena deploy.
 contract MandateGateNative is ReentrancyGuard {

@@ -17,3 +17,4 @@ logs/live-server.log
 logs/live-events.log
 logs/web-*.log
 deployments/live-state.json
+/*.png
