@@ -25,7 +25,7 @@ function Rig() {
     const tx = lerp(a.cam.x, b.cam.x, t), ty = lerp(a.cam.y, b.cam.y, t);
     const zoomN = lerp(a.cam.zoom, b.cam.zoom, t);
     view.camX = tx; view.zoomN = zoomN;
-    const zoom = zoomN * sceneScale();
+    const zoom = zoomN * sceneScale() * view.zoomMul;
     cam.position.set(tx + DIR.x, ty + DIR.y, DIR.z);
     cam.lookAt(tx, ty, 0);
     cam.zoom = first.current || view.snap ? zoom : THREE.MathUtils.damp(cam.zoom, zoom, 7, dt);

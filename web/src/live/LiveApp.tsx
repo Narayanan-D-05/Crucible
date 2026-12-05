@@ -39,8 +39,9 @@ export default function LiveApp() {
     initDom();
     document.documentElement.dataset.liveMode = "1";
     view.lock = true;
-    view.forceSide = 1.25;
-    view.yShift = 0.14;
+    view.forceSide = 0.5;
+    view.yShift = 0.12;
+    view.zoomMul = 0.8;
     view.f = 1.3;
     let raf = 0, last = performance.now();
     const loop = (t: number) => {
@@ -51,7 +52,7 @@ export default function LiveApp() {
     };
     raf = requestAnimationFrame(loop);
     const clock = setInterval(() => setNow(Date.now()), 500);
-    return () => { cancelAnimationFrame(raf); clearInterval(clock); view.lock = false; view.forceSide = null; view.yShift = 0; delete document.documentElement.dataset.liveMode; };
+    return () => { cancelAnimationFrame(raf); clearInterval(clock); view.lock = false; view.forceSide = null; view.yShift = 0; view.zoomMul = 1; delete document.documentElement.dataset.liveMode; };
   }, []);
 
   // live event stream. The server replays the whole run on connect, so reset first.
@@ -165,64 +166,66 @@ export default function LiveApp() {
   );
 }
 
-function AgentCard({ a, info, done }: { a: AgentUI; info: Info | null; done: boolean }) {
+function AgentCard({ a, info }: { a: AgentUI; info: Info | null; done: boolean }) {
+  const [open, setOpen] = useState(false);
   const base = info?.agents.find((x) => x.id === a.id);
   const rating = a.after?.rating ?? a.before?.rating ?? base?.rating;
   const prev = a.before?.rating ?? base?.rating;
+  const ceiling = a.after?.mandateHbar ?? a.before?.mandateHbar ?? base?.mandateHbar;
   const name = a.name || base?.name || a.id;
+  const ensName = a.ens || base?.ens || "";
+
+  // the outcome of each step as one small badge each, instead of a sentence each
+  const badges: { text: string; ok: boolean; href?: string; tip?: string }[] = [];
+  if (a.spend) badges.push({ text: `2 HBAR ${a.spend.accepted ? "cleared" : "refused"}`, ok: a.spend.accepted, tip: `Tried 2 HBAR against a ${a.spend.ceilingHbar} HBAR ceiling` });
+  if (a.published) badges.push({ text: a.published.error ? "ENS failed" : "ENS updated", ok: !a.published.error, href: a.published.url, tip: a.published.error });
+  if (a.identity) badges.push({ text: `Identity ${a.identity.checks.filter((c) => c.ok).length}/${a.identity.checks.length}`, ok: a.identity.ok, tip: a.identity.checks.map((c) => `${c.ok ? "ok" : "FAIL"}: ${c.name}`).join("; ") });
+  if (a.verify) badges.push({ text: a.verify.ok ? "Verified" : "Mismatch", ok: a.verify.ok, tip: `Recomputed ${a.verify.recomputed} vs on-chain ${a.verify.onChain}` });
+
   return (
     <article className="agent" style={{ ["--c" as string]: color(a.id) }}>
       <header>
         <span className="swatch" />
-        <div>
-          <h2>{name}</h2>
-          <p className="ens">{a.ens || base?.ens}</p>
-        </div>
+        <div className="who"><h2>{name}</h2><p className="ens">{ensName}</p></div>
         <span className="state">{a.status}</span>
       </header>
 
       {(a.thought || a.features) && (
-        <div className="thought">
-          {a.features && <p className="num">Model {Math.round(a.features.pBase * 100)}% · vol {a.features.sigmaAnnual.toFixed(2)} ({a.features.source})</p>}
-          <p>{a.thought || "…"}</p>
-        </div>
+        <p className={`why ${open ? "open" : ""}`} onClick={() => setOpen(!open)} title="Click to read it all">{a.thought || "Reading the market…"}</p>
       )}
 
       {a.decision && (
-        <div className="prob" aria-label={`Probability of yes ${a.decision.probBps / 100} percent`}>
-          <div className="track">
-            <i className="model" style={{ left: `${a.decision.modelProb}%` }} />
-            <i className="fill" style={{ width: `${a.decision.probBps / 100}%` }} />
-          </div>
-          <p><b>{a.decision.probBps / 100}%</b> says YES <span>· model said {a.decision.modelProb}% · {(a.decision.ms / 1000).toFixed(0)}s to think</span></p>
+        <div className="prob" title={a.features ? `Tool said ${Math.round(a.features.pBase * 100)}%, volatility ${a.features.sigmaAnnual.toFixed(2)} (${a.features.source})` : undefined}>
+          <div className="track"><i className="model" style={{ left: `${a.decision.modelProb}%` }} /><i className="fill" style={{ width: `${a.decision.probBps / 100}%` }} /></div>
+          <p><b>{a.decision.probBps / 100}%</b> YES <span>tool {a.decision.modelProb}%</span></p>
         </div>
-      )}
-
-      {a.txs.length > 0 && (
-        <ul className="chips">
-          {a.txs.map((t, i) => <li key={i}><a href={t.url} target="_blank" rel="noreferrer">{t.label}</a></li>)}
-        </ul>
       )}
 
       {rating !== undefined && (
-        <div className="rating">
-          <div><span>Rating</span><b>{rating.toLocaleString("en-US")}</b>{a.after && prev !== undefined && <em className={a.after.rating - prev >= 0 ? "up" : "down"}>{sign(a.after.rating - prev)}</em>}</div>
-          <div><span>Ceiling</span><b>{(a.after?.mandateHbar ?? a.before?.mandateHbar ?? base?.mandateHbar ?? 0)} HBAR</b>{a.after && a.before && a.after.mandateHbar !== a.before.mandateHbar && <em className="up">was {a.before.mandateHbar}</em>}</div>
-        </div>
+        <p className="rating">
+          <b>{rating.toLocaleString("en-US")}</b>
+          {a.after && prev !== undefined && <em className={a.after.rating - prev >= 0 ? "up" : "down"}>{sign(a.after.rating - prev)}</em>}
+          <span>rating</span>
+          <b>{ceiling ?? 0} HBAR</b>
+          {a.after && a.before && a.after.mandateHbar !== a.before.mandateHbar && <em className={a.after.mandateHbar > a.before.mandateHbar ? "up" : "down"}>was {a.before.mandateHbar}</em>}
+          <span>ceiling</span>
+        </p>
       )}
 
-      {a.spend && <p className={`result ${a.spend.accepted ? "ok" : "no"}`}>Tried to spend {a.spend.amountHbar} HBAR against a {a.spend.ceilingHbar} HBAR ceiling: {a.spend.accepted ? "cleared" : "refused"}.</p>}
-      {a.published && (a.published.error
-        ? <p className="result no">Could not publish to ENS: {a.published.error}</p>
-        : <p className="result ok">Rating published to <a href={a.published.url} target="_blank" rel="noreferrer">{a.ens || base?.ens}</a> on ENS.</p>)}
-      {a.identity && (
-        <details className="identity">
-          <summary className={a.identity.ok ? "ok" : "no"}>Identity check, ENS and Hedera: {a.identity.checks.filter((c) => c.ok).length} of {a.identity.checks.length} passed</summary>
-          <ul>{a.identity.checks.map((c, i) => <li key={i} className={c.ok ? "ok" : "no"}>{c.name}</li>)}</ul>
+      {badges.length > 0 && (
+        <ul className="badges">
+          {badges.map((b, i) => (
+            <li key={i} className={b.ok ? "ok" : "no"} title={b.tip}>{b.href ? <a href={b.href} target="_blank" rel="noreferrer">{b.text}</a> : b.text}</li>
+          ))}
+        </ul>
+      )}
+
+      {a.txs.length > 0 && (
+        <details className="txs">
+          <summary>{a.txs.length} transactions</summary>
+          <ul>{a.txs.map((t, i) => <li key={i}><a href={t.url} target="_blank" rel="noreferrer">{t.label}</a></li>)}</ul>
         </details>
       )}
-      {a.verify && <p className={`result ${a.verify.ok ? "ok" : "no"}`}>Recomputed from public data: {a.verify.recomputed.toLocaleString("en-US")} {a.verify.ok ? "equals" : "differs from"} on-chain {a.verify.onChain.toLocaleString("en-US")}.</p>}
-      {done && a.hcs > 0 && <p className="meta">{a.hcs} messages on the public audit topic.</p>}
     </article>
   );
 }

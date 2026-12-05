@@ -180,9 +180,7 @@ function Oracle() {
     </group>
   );
 }
-
 function Scale() {
-  const x = SX.score;
   const cols = useRef<(THREE.Group | null)[]>([]);
   const xs = [pillar.xA, pillar.xB, pillar.xC];
   const pal = [colors.A.head, colors.B.head, colors.C.head];
@@ -194,8 +192,6 @@ function Scale() {
   });
   return (
     <group>
-      <Clay p={[x, 3.4, -5.4]} s={[9, 0.3, 0.3]} c={SLATE} rot={[0, 0, 0.0]} />
-      <Clay p={[x, 1.9, -5.4]} s={[0.5, 3.8, 0.5]} c={SLATE} />
       {xs.map((px, i) => (
         <group key={i}>
           <group ref={(el) => { cols.current[i] = el; }} position={[px, 0.01, pillar.z]}>

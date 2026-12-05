@@ -66,7 +66,7 @@ export function apply(prev: LiveState, e: Ev): LiveState {
     case "ens": ag(e.id).published = { url: e.url, error: e.error }; break;
     case "identity": ag(e.id).identity = { ok: e.ok, checks: e.checks }; break;
     case "verify": for (const v of e.verdicts) ag(v.id).verify = { ok: v.ok, recomputed: v.recomputed, onChain: v.onChain }; break;
-    case "done": s.done = true; break;
+    case "done": s.done = true; for (const id of ["A", "B", "C"]) ag(id).status = "Round complete"; break;
     case "error": s.error = e.message; break;
   }
   return s;
