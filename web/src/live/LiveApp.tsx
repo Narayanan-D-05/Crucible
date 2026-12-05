@@ -15,8 +15,7 @@ const mmss = (n: number) => `${Math.floor(n / 60)}:${String(Math.max(0, Math.rou
 const sign = (n: number) => (n > 0 ? `+${n.toLocaleString("en-US")}` : n.toLocaleString("en-US"));
 
 function tagFor(a: AgentUI, phase: string): string {
-  if (a.spend) return a.spend.accepted ? "2 HBAR cleared" : "2 HBAR refused";
-  if (a.after) return `rating ${a.after.rating.toLocaleString("en-US")}`;
+  if (["score", "spend", "ens", "verify"].includes(phase)) return ""; // the cards carry the results; tags would only cover the agents
   if (a.decision && phase === "reveal") return a.txs.some((t) => t.label.startsWith("revealed")) ? "revealed" : "revealing";
   if (a.decision) return a.txs.some((t) => t.label.startsWith("sealed")) ? `sealed ${a.decision.probBps / 100}%` : "sealing";
   if (a.status.startsWith("Thinking")) return "thinking";
@@ -40,14 +39,18 @@ export default function LiveApp() {
     document.documentElement.dataset.liveMode = "1";
     view.lock = true;
     view.forceSide = 0.5;
-    view.yShift = 0.12;
-    view.zoomMul = 0.8;
+    view.yShift = 0.16;
+    view.zoomMul = 0.78;
     view.f = 1.3;
     let raf = 0, last = performance.now();
+    let pinned: number | null = null;
+    if (new URLSearchParams(window.location.search).has("debug")) (window as unknown as { __liveF: (f: number) => void }).__liveF = (f) => { pinned = f; view.f = f; view.snap = true; };
     const loop = (t: number) => {
       const dt = Math.min(0.1, (t - last) / 1000); last = t;
-      const target = STAGE_F[sRef.current.phase] ?? 1.3;
-      view.f += (target - view.f) * (1 - Math.exp(-dt * 1.3));
+      if (pinned === null) {
+        const target = STAGE_F[sRef.current.phase] ?? 1.3;
+        view.f += (target - view.f) * (1 - Math.exp(-dt * 1.3));
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -75,7 +78,7 @@ export default function LiveApp() {
     (["A", "B", "C"] as const).forEach((id) => {
       const a = s.agents[id];
       const r = a.after?.rating ?? a.before?.rating ?? info?.agents.find((x) => x.id === id)?.rating;
-      if (r !== undefined) { ratingsRt[id] = r; const el = labelEls.get(`s-${id}`); if (el) el.textContent = sign(r); }
+      if (r !== undefined) { ratingsRt[id] = r; const el = labelEls.get(`s-${id}`); if (el) el.textContent = r.toLocaleString("en-US"); }
       const tag = labelEls.get(`tag-${id}`);
       if (tag) tag.textContent = tagFor(a, s.phase);
     });
@@ -138,7 +141,7 @@ export default function LiveApp() {
         )}
         {s.round && (
           <div className="card-lite q">
-            <p className="question">{s.round.question}</p>
+            <p className="question" title={s.round.question}>{s.round.question}</p>
             <dl>
               <div><dt>Spot</dt><dd>${s.round.spot.toFixed(5)}</dd></div>
               <div><dt>Strike</dt><dd>${s.round.strike.toFixed(4)}</dd></div>
@@ -146,7 +149,7 @@ export default function LiveApp() {
               {tickLabel && remaining > 0 && <div><dt>{tickLabel}</dt><dd>{mmss(remaining)}</dd></div>}
               {s.resolved && <div className={`out ${s.resolved.outcome}`}><dt>Outcome</dt><dd>{s.resolved.outcome} at ${s.resolved.answer.toFixed(5)}</dd></div>}
             </dl>
-            <p className="meta">{s.error ? `Stopped: ${s.error}` : s.detail}</p>
+            {(!s.done || s.error) && <p className="meta">{s.error ? `Stopped: ${s.error}` : s.detail}</p>}
           </div>
         )}
       </section>
