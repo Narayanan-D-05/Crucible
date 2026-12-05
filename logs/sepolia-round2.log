@@ -1,0 +1,67 @@
+arena 0xa67af8273ef5edd0955f9d77aa18a54c5191dda3 topic 0.0.11744925
+  AGENT_A_KEY register https://sepolia.etherscan.io/tx/0xc9ce592199f5e5d6d2d910da8a7b93aec739668d79d6d7dcfd69fb84fc1249d3
+  AGENT_B_KEY register https://sepolia.etherscan.io/tx/0x29af919ec6c1bc0342c9228cdd27200457230f1f221dc2acaae67d96df1da7d5
+  AGENT_C_KEY register https://sepolia.etherscan.io/tx/0xdabe9987648e88d629309d6713eeb297ae81d1b85c0045b2df1d7fecff8a8ed0
+  DEPLOYER_KEY createRound https://sepolia.etherscan.io/tx/0x1756556a81bf8445203b46b4107534d43b3c063a37c0cde32975739b06b248c0
+round 1: Will Chainlink ETH/USD (Sepolia) be >= $1365 on its first update at/after 2026-12-05T12:23:02.000Z?
+  AGENT_A_KEY commit https://sepolia.etherscan.io/tx/0x4137d1e1fac03a084004eafa3cf91a9604f3ef58446532e6eeda5f182a33cd9e
+  agentA p(YES)=5080bps committed; HCS seq 4
+  AGENT_B_KEY commit https://sepolia.etherscan.io/tx/0x516f192e7ed4d16762b0d1d3fef6e7a5f88dd7d689ca9d9a63d1c0a4a5eb420e
+  agentB p(YES)=6540bps committed; HCS seq 5
+  AGENT_C_KEY commit https://sepolia.etherscan.io/tx/0xf0c478b1904397d59c50252005028142cd2588143074629abea8cd160d3c0b78
+  agentC p(YES)=5000bps committed; HCS seq 6
+  AGENT_A_KEY reveal https://sepolia.etherscan.io/tx/0x1ed097738853a24b4a34d98be2d2656028de6929020a518639f541661c59d0f5
+  agentA revealed; HCS seq 7
+  AGENT_B_KEY reveal https://sepolia.etherscan.io/tx/0xcb07c376a69e9ed86db4e3239e0ba52641bf6c9012ef3e80bc9037eda818ec8d
+  agentB revealed; HCS seq 8
+  AGENT_C_KEY reveal https://sepolia.etherscan.io/tx/0x992a3003d88f7113910c03c176f57fc982cf973e208a72837a08cf6e68054f43
+  agentC revealed; HCS seq 9
+waiting for Chainlink update at/after resolveAt ...
+  DEPLOYER_KEY resolve https://sepolia.etherscan.io/tx/0x5e721357636d917a37e4b3b41334297eb2220893c1a56cca33a4923fbc4906ab
+resolved: outcome=NO answer=1332.32907543 feedRound=18446744073709589870
+  DEPLOYER_KEY settle https://sepolia.etherscan.io/tx/0x3ef1d8664401d04985d3520e7b4922d3e1f78657695cf57e23377a843d6e6054
+  DEPLOYER_KEY settle https://sepolia.etherscan.io/tx/0x861a8a49a53919a5f2c8f6c1ea208b18c8c625572ea6c0025293a3abc2e664b5
+  DEPLOYER_KEY settle https://sepolia.etherscan.io/tx/0xa273953edb41c9a18a7bbe4e1b9c78fb98ec959a7274cd6cdeb499517b8d4441
+
+=== ratings & mandates (on-chain) ===
+agentA 0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE rating=-80 rounds=1 mandate=5 USD
+agentB 0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7 rating=-1777 rounds=1 mandate=5 USD
+agentC 0x5e61da611D513F2aa5293443Aa15162d489E1b6d rating=0 rounds=1 mandate=5 USD
+
+=== verify from public data (HCS mirror + chain) ===
+agent 0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE
+  round 1  skill=-80
+    [PASS] hcs commit matches on-chain commitment
+    [PASS] hcs commit consensus time < commit deadline  (1796472822165176119 vs 1796473142000000000)
+    [PASS] hcs reveal recomputes to commitment
+    [PASS] reveal probability equals on-chain
+    [PASS] reasoning hash equals on-chain
+    [PASS] reveal not published before commit deadline (no leak)
+    [PASS] reveal published before oracle resolution time
+    [PASS] reveal after commit on HCS
+recomputed rating = -80, on-chain rating = -80  =>  VERIFIED 
+
+agent 0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7
+  round 1  skill=-1777
+    [PASS] hcs commit matches on-chain commitment
+    [PASS] hcs commit consensus time < commit deadline  (1796472841218839104 vs 1796473142000000000)
+    [PASS] hcs reveal recomputes to commitment
+    [PASS] reveal probability equals on-chain
+    [PASS] reasoning hash equals on-chain
+    [PASS] reveal not published before commit deadline (no leak)
+    [PASS] reveal published before oracle resolution time
+    [PASS] reveal after commit on HCS
+recomputed rating = -1777, on-chain rating = -1777  =>  VERIFIED 
+
+agent 0x5e61da611D513F2aa5293443Aa15162d489E1b6d
+  round 1  skill=0
+    [PASS] hcs commit matches on-chain commitment
+    [PASS] hcs commit consensus time < commit deadline  (1796472856245052311 vs 1796473142000000000)
+    [PASS] hcs reveal recomputes to commitment
+    [PASS] reveal probability equals on-chain
+    [PASS] reasoning hash equals on-chain
+    [PASS] reveal not published before commit deadline (no leak)
+    [PASS] reveal published before oracle resolution time
+    [PASS] reveal after commit on HCS
+recomputed rating = 0, on-chain rating = 0  =>  VERIFIED 
+

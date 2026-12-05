@@ -1,0 +1,28 @@
+{
+  "chain": "hedera",
+  "arena": "0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05",
+  "gate": "0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030",
+  "topicId": "0.0.11744925",
+  "operator": "0xe4C0DdCeD2d713e032f9F210cb23B4745Bb35EB1",
+  "blockNumber": 43972830,
+  "erc8004": {
+    "agenta": {
+      "agentId": "390",
+      "registry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "owner": "0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE",
+      "linked": true
+    },
+    "agentb": {
+      "agentId": "391",
+      "registry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "owner": "0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7",
+      "linked": true
+    },
+    "agentc": {
+      "agentId": "392",
+      "registry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "owner": "0x5e61da611D513F2aa5293443Aa15162d489E1b6d",
+      "linked": true
+    }
+  }
+}
