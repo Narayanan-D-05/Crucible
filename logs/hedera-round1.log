@@ -1,0 +1,64 @@
+arena 0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05 topic 0.0.11744925
+  DEPLOYER_KEY createRound https://hashscan.io/testnet/transaction/0xf9c9654d2073556e23dff89caf2c846d61b239ba9692b25c9b274bd03537b942
+round 1: Will Chainlink HBAR/USD (hedera) be >= $0.0443 on its first update at/after 2026-12-05T18:38:43.000Z?
+  AGENT_A_KEY commit https://hashscan.io/testnet/transaction/0xadfbfc5ac476719ac75de5d457e6ba52cb78e7656844691ec27ffa526a8c2940
+  agentA p(YES)=9700bps committed; HCS seq 16
+  AGENT_B_KEY commit https://hashscan.io/testnet/transaction/0xb0a00b7c01f1dcb7068ca5d30b7151948db6fda4624b27a8fd09ebbe9341487c
+  agentB p(YES)=9000bps committed; HCS seq 17
+  AGENT_C_KEY commit https://hashscan.io/testnet/transaction/0xa6f00a1ca3ecc075ad748c9afb7f5f4c0c6ad691cf9c895472601aa1d08f2694
+  agentC p(YES)=5000bps committed; HCS seq 18
+  AGENT_A_KEY reveal https://hashscan.io/testnet/transaction/0x092e6c1402d5d5ed10708481944456ef5973daa065ced948c5971dc4703d653c
+  agentA revealed; HCS seq 19
+  AGENT_B_KEY reveal https://hashscan.io/testnet/transaction/0x226680ed695a63429ba756a73f70523c0e5311edd90de9610cff17b6424a1b26
+  agentB revealed; HCS seq 20
+  AGENT_C_KEY reveal https://hashscan.io/testnet/transaction/0xf999e9baff5dc9ad50167319310b3632e4007a337851b03d88867b262fcc3f13
+  agentC revealed; HCS seq 21
+waiting for Chainlink update at/after resolveAt ...
+  DEPLOYER_KEY resolve https://hashscan.io/testnet/transaction/0x7d550ac0b1a41643bbfd0c14914b78c3a951a3b96b59ab177644b1926b23d2cc
+resolved: outcome=YES answer=0.04586473 feedRound=18446744073709599629
+  DEPLOYER_KEY settle https://hashscan.io/testnet/transaction/0x4cae4062564fc1d6631ba0c91cfddd6be0b14a6920f274dde33c4cc661ab21fa
+  DEPLOYER_KEY settle https://hashscan.io/testnet/transaction/0xce9de98f6416c1b92b4062acd14ac9d804d84ff3f025605eb90fb97c87103bc5
+  DEPLOYER_KEY settle https://hashscan.io/testnet/transaction/0x2c08ba059810cf5cce8402731cd9ab06f95f68d49d4fc09478fa34cc2608bd8c
+
+=== ratings & mandates (on-chain) ===
+agentA 0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE rating=2491 rounds=1 mandate=5 HBAR
+agentB 0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7 rating=2400 rounds=1 mandate=5 HBAR
+agentC 0x5e61da611D513F2aa5293443Aa15162d489E1b6d rating=0 rounds=1 mandate=1 HBAR
+
+=== verify from public data (HCS mirror + chain) ===
+agent 0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE
+  round 1  skill=2491
+    [PASS] hcs commit matches on-chain commitment
+    [PASS] hcs commit consensus time < commit deadline  (1796495395556635022 vs 1796495683000000000)
+    [PASS] hcs reveal recomputes to commitment
+    [PASS] reveal probability equals on-chain
+    [PASS] reasoning hash equals on-chain
+    [PASS] reveal not published before commit deadline (no leak)
+    [PASS] reveal published before oracle resolution time
+    [PASS] reveal after commit on HCS
+recomputed rating = 2491, on-chain rating = 2491  =>  VERIFIED 
+
+agent 0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7
+  round 1  skill=2400
+    [PASS] hcs commit matches on-chain commitment
+    [PASS] hcs commit consensus time < commit deadline  (1796495402579027567 vs 1796495683000000000)
+    [PASS] hcs reveal recomputes to commitment
+    [PASS] reveal probability equals on-chain
+    [PASS] reasoning hash equals on-chain
+    [PASS] reveal not published before commit deadline (no leak)
+    [PASS] reveal published before oracle resolution time
+    [PASS] reveal after commit on HCS
+recomputed rating = 2400, on-chain rating = 2400  =>  VERIFIED 
+
+agent 0x5e61da611D513F2aa5293443Aa15162d489E1b6d
+  round 1  skill=0
+    [PASS] hcs commit matches on-chain commitment
+    [PASS] hcs commit consensus time < commit deadline  (1796495409529451104 vs 1796495683000000000)
+    [PASS] hcs reveal recomputes to commitment
+    [PASS] reveal probability equals on-chain
+    [PASS] reasoning hash equals on-chain
+    [PASS] reveal not published before commit deadline (no leak)
+    [PASS] reveal published before oracle resolution time
+    [PASS] reveal after commit on HCS
+recomputed rating = 0, on-chain rating = 0  =>  VERIFIED 
+

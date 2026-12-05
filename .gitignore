@@ -10,5 +10,6 @@ deployments/round-state.json
 package-lock.json
 # third-party reference copies (sources documented in README)
 vendor/
-# live logs still being written
-round-hedera1.log
+.playwright-mcp/
+web/dist/
+logs/web-*.log
