@@ -1,0 +1,46 @@
+{
+  "ensParent": "crucibleagents.eth",
+  "ensUserRegistry": "0xD340a82D44B94a424f94ceB8D5CBd9061D939478",
+  "ensAgents": {
+    "agenta": {
+      "name": "agenta.crucibleagents.eth",
+      "agent": "0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE",
+      "resolver": "0xddfF6Fe2A5C3Ea09F21BD78605A1bA37C2Bd5174",
+      "keyEnv": "AGENT_A_KEY",
+      "erc8004": {
+        "registry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+        "agentId": "390"
+      }
+    },
+    "agentb": {
+      "name": "agentb.crucibleagents.eth",
+      "agent": "0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7",
+      "resolver": "0x62d69512E3C43DBE5E42c91Fba31E7F2cd9F5B35",
+      "keyEnv": "AGENT_B_KEY",
+      "erc8004": {
+        "registry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+        "agentId": "391"
+      }
+    },
+    "agentc": {
+      "name": "agentc.crucibleagents.eth",
+      "agent": "0x5e61da611D513F2aa5293443Aa15162d489E1b6d",
+      "resolver": "0xDd2E1cBCf63371BD77655E305f10ad60C46bfEb3",
+      "keyEnv": "AGENT_C_KEY",
+      "erc8004": {
+        "registry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+        "agentId": "392"
+      }
+    }
+  },
+  "ensPruned": {
+    "drillagent": {
+      "name": "drillagent.crucibleagents.eth",
+      "agent": "0x8423050F5525F23C29AF965321f5bBf06734EEa3",
+      "resolver": "0xf643101CeF6E9636d94B7E8C822a09B98683E3FC",
+      "keyEnv": "BLOX_RECOVERY_KEY",
+      "at": "2026-12-05T13:13:32.600Z",
+      "drill": true
+    }
+  }
+}

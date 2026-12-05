@@ -14,6 +14,7 @@ import { features, type Obs, type Features } from "../src/forecast";
 import { buyVolatility, hederaAccountOf } from "../src/paidData";
 import { verifyAgent } from "../src/verify";
 import { decide, llmConfig, llmReady, type LlmConfig } from "./llm";
+import { publishRating, verifyIdentity, etherscan } from "../src/ens";
 
 export interface Ev { t: string; at: number; [k: string]: unknown }
 
@@ -218,6 +219,14 @@ export class Live {
       // ---- score and rating
       this.emit("phase", { phase: "score", detail: "Calibration scores are written on-chain, then each rating sets a spending ceiling." });
       for (const { p, addr } of plays) await this.send("DEPLOYER_KEY", D.arena, arenaAbi, "settle", [roundId, addr], `scored ${p.name}`, p.id);
+      // public nodes can lag a few seconds behind a receipt: wait until every settle is visible before reading ratings
+      for (const { p, addr } of plays) {
+        const prevRounds = before.find((b) => b.id === p.id)!.rounds;
+        await retry(`${p.name}'s score to become visible`, async () => {
+          const a: any = await pub.readContract({ address: D.arena, abi: arenaAbi, functionName: "agents", args: [addr] });
+          if (Number(a[3]) <= prevRounds) throw new Error("settle not visible yet");
+        }, 12);
+      }
       const after = (await this.state()).agents;
       this.emit("ratings", { agents: after.map((a) => ({ ...a, before: before.find((b) => b.id === a.id) })) });
 
@@ -236,6 +245,19 @@ export class Live {
         try { await pub.simulateContract({ account: account(p.key), address: D.gate, abi: gateNativeAbi, functionName: "spend", args: [payee, SPEND_TINY] }); } catch { ok = false; }
         const rc = await this.send(p.key, D.gate, gateNativeAbi, "spend", [payee, SPEND_TINY], ok ? "spent 2 HBAR" : "2 HBAR refused (reverted)", p.id, 0n, ok ? undefined : 500_000n);
         this.emit("spend", { id: p.id, amountHbar: 2, ceilingHbar: ceiling, accepted: ok && rc.status === "success" });
+      }
+
+      // ---- ENS is the public name and credential for these Hedera agents
+      this.emit("phase", { phase: "ens", detail: "Publishing each rating to the agent's ENS name, then checking the name and the Hedera registry agree." });
+      for (const p of PERSONAS) {
+        try {
+          const r = await publishRating(p.ens.split(".")[0]);
+          this.emit("ens", { id: p.id, name: p.ens, url: etherscan(r.hash), rating: r.view.rating, ceilingHbar: r.view.ceilingHbar });
+          const idr = await verifyIdentity(p.ens);
+          this.emit("identity", { id: p.id, ok: idr.ok, checks: idr.checks });
+        } catch (e: any) {
+          this.emit("ens", { id: p.id, name: p.ens, error: String(e?.shortMessage ?? e?.message ?? e) });
+        }
       }
 
       // ---- anyone can recompute the ratings from public data

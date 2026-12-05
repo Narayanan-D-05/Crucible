@@ -1,6 +1,7 @@
 import express from "express";
-import { createPublicClient, http, isAddress, type Chain, type Hex } from "viem";
+import { createPublicClient, defineChain, http, isAddress, type Hex } from "viem";
 import { sepolia } from "viem/chains";
+import { normalize } from "viem/ens";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
@@ -12,8 +13,7 @@ const abi = arenaArtifact.abi as any;
 const jsonSafe = (v: unknown) => JSON.parse(JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x)));
 
 export interface ApiConfig {
-  /** viem chain of the arena (default Sepolia). */
-  chain?: Chain;
+  /** Hedera testnet JSON-RPC, where the arena lives. */
   rpcUrl: string;
   arena: Hex;
   topicId: string;
@@ -23,11 +23,15 @@ export interface ApiConfig {
   priceTinybar: string;
   /** Real x402 facilitator that verifies and settles payments on hedera:testnet. */
   facilitatorUrl: string;
+  /** Ethereum Sepolia RPC. When set, `/rating/agenta.crucibleagents.eth` resolves the ENS name first. */
+  ensRpcUrl?: string;
   mirror?: string;
 }
 
 export function createApp(cfg: ApiConfig) {
-  const client = createPublicClient({ chain: cfg.chain ?? sepolia, transport: http(cfg.rpcUrl) });
+  const hedera = defineChain({ id: 296, name: "Hedera Testnet", nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 }, rpcUrls: { default: { http: [cfg.rpcUrl] } } });
+  const client = createPublicClient({ chain: hedera, transport: http(cfg.rpcUrl, { timeout: 30_000, retryCount: 4 }) });
+  const ens = cfg.ensRpcUrl ? createPublicClient({ chain: sepolia, transport: http(cfg.ensRpcUrl, { timeout: 30_000, retryCount: 4 }) }) : null;
   const read = (fn: string, args: unknown[] = []) => client.readContract({ address: cfg.arena, abi, functionName: fn, args }) as Promise<any>;
   const app = express();
 
@@ -39,7 +43,7 @@ export function createApp(cfg: ApiConfig) {
       {
         "GET /rating/:agent": {
           accepts: [{ scheme: "exact", network: "hedera:testnet", payTo: cfg.payTo, price: { amount: cfg.priceTinybar, asset: "0.0.0" } }],
-          description: "Crucible agent rating, tier and current spending mandate (on-chain, recomputable via /verify)",
+          description: "Crucible agent rating, tier and current spending ceiling. Accepts an address or an ENS name.",
           mimeType: "application/json",
         },
       },
@@ -47,28 +51,32 @@ export function createApp(cfg: ApiConfig) {
     ),
   );
 
-  const parseAgent = (raw: string): Hex | null => (isAddress(raw) ? (raw as Hex) : null);
+  /** An address, or an ENS name that resolves (on Ethereum) to the agent's address. */
+  const resolveAgent = async (raw: string): Promise<Hex | null> => {
+    if (isAddress(raw)) return raw as Hex;
+    if (ens && raw.endsWith(".eth")) return ((await ens.getEnsAddress({ name: normalize(raw) }).catch(() => null)) as Hex | null) ?? null;
+    return null;
+  };
 
-  app.get("/health", (_req, res) => res.json({ ok: true, arena: cfg.arena, topicId: cfg.topicId }));
+  app.get("/health", (_req, res) => res.json({ ok: true, arena: cfg.arena, topicId: cfg.topicId, ens: !!ens }));
 
   app.get("/rating/:agent", async (req, res) => {
-    const agent = parseAgent(req.params.agent);
-    if (!agent) return res.status(400).json({ error: "agent must be an address" });
+    const agent = await resolveAgent(req.params.agent);
+    if (!agent) return res.status(400).json({ error: "agent must be an address or an ENS name that resolves" });
     const a = await read("agents", [agent]);
     if (Number(a[0]) === 0) return res.status(404).json({ error: "agent not registered" });
     const [mandate, tier, rounds] = await Promise.all([read("mandateOf", [agent]), read("tierOf", [agent]), read("roundCount")]);
     res.json(jsonSafe({
-      agent, status: ["None", "Active", "Pruned"][Number(a[0])], account: a[1], rating: a[2], settledRounds: a[3],
-      uaid: a[4], ens: a[5], tier, mandate,
-      mandateUnit: (cfg.chain?.id ?? 11155111) === 296 ? "tinybar (1 HBAR = 1e8)" : "USDC base units (6 decimals)", arena: cfg.arena, totalRounds: rounds,
-      verify: `/verify/${agent}`,
+      agent, ensName: req.params.agent.endsWith(".eth") ? req.params.agent : undefined,
+      status: ["None", "Active", "Pruned"][Number(a[0])], rating: a[2], settledRounds: a[3], tier,
+      ceilingHbar: Number(mandate) / 1e8, arena: cfg.arena, totalRounds: rounds, verify: `/verify/${agent}`,
     }));
   });
 
   // ---- free route: anyone can recompute the rating from HCS + chain
   app.get("/verify/:agent", async (req, res) => {
-    const agent = parseAgent(req.params.agent);
-    if (!agent) return res.status(400).json({ error: "agent must be an address" });
+    const agent = await resolveAgent(req.params.agent);
+    if (!agent) return res.status(400).json({ error: "agent must be an address or an ENS name that resolves" });
     try {
       const records = await fetchTopic(cfg.topicId, cfg.mirror);
       const report: VerifyReport = await verifyAgent({ client: client as any, arena: cfg.arena, agent, records });

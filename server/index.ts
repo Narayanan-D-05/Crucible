@@ -1,5 +1,6 @@
 import express from "express";
 import { Live } from "./orchestrator";
+import { verifyIdentity } from "../src/ens";
 import { env } from "../scripts/lib";
 
 const live = new Live();
@@ -15,6 +16,11 @@ const guard = (req: express.Request, res: express.Response, next: express.NextFu
 
 app.get("/api/live/state", async (_req, res) => {
   try { res.json(await live.state()); } catch (e: any) { res.status(502).json({ error: String(e.message ?? e) }); }
+});
+
+// Look an agent up by its ENS name: the name resolves on Ethereum, then the Hedera registry and arena are checked against it.
+app.get("/api/agent/:name", async (req, res) => {
+  try { res.json(await verifyIdentity(req.params.name)); } catch (e: any) { res.status(502).json({ error: String(e.message ?? e) }); }
 });
 
 app.post("/api/live/start", guard, (_req, res) => {
