@@ -57,3 +57,30 @@ export function purchasedVolForecaster(spot: number, strike: number, horizonSec:
     `Lognormal, zero drift, sigma bought from a third-party x402 service (${provenance}). ` +
     `spot=${spot.toPrecision(5)} strike=${strike.toPrecision(5)} horizon=${horizonSec}s sigma_annual=${sigmaAnnual}; horizon sd=${sd.toExponential(3)}; z=${z.toFixed(3)}; P(YES)=${p.toFixed(4)}.` };
 }
+
+/** Numbers an agent (or the language model advising it) reasons on. All computed from real feed history. */
+export interface Features {
+  spot: number; strike: number; distPct: number;
+  sigmaAnnual: number; horizonSec: number; sdPct: number; z: number; pBase: number;
+  change1hPct: number; trend10: number;
+}
+
+export function features(obs: Obs[], strike: number, horizonSec: number, sigmaAnnual?: number): Features {
+  const spot = obs[obs.length - 1].price;
+  let sumSq = 0, sumDt = 0;
+  for (let i = 1; i < obs.length; i++) {
+    const dt = Math.max(1, obs[i].t - obs[i - 1].t);
+    const r = Math.log(obs[i].price / obs[i - 1].price);
+    sumSq += r * r; sumDt += dt;
+  }
+  const sigmaSec = sigmaAnnual !== undefined ? sigmaAnnual / Math.sqrt(365 * 24 * 3600) : Math.sqrt(sumSq / sumDt);
+  const sd = Math.max(sigmaSec * Math.sqrt(horizonSec), 1e-6);
+  const z = (Math.log(strike / spot) + 0.5 * sd * sd) / sd;
+  const hourAgo = obs.find((o) => o.t >= obs[obs.length - 1].t - 3600) ?? obs[0];
+  const tenAgo = obs[Math.max(0, obs.length - 11)];
+  return {
+    spot, strike, distPct: ((strike - spot) / spot) * 100,
+    sigmaAnnual: sigmaSec * Math.sqrt(365 * 24 * 3600), horizonSec, sdPct: sd * 100, z, pBase: 1 - normCdf(z),
+    change1hPct: ((spot - hourAgo.price) / hourAgo.price) * 100, trend10: ((spot - tenAgo.price) / tenAgo.price) * 100,
+  };
+}
