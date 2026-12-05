@@ -1,4 +1,4 @@
-import { contracts, tx, SEP, HASH } from "./data";
+import { contracts, tx, HASH } from "./data";
 
 export interface Chapter {
   id: string;
@@ -34,12 +34,13 @@ export const chapters: Chapter[] = [
     step: 1,
     title: "A name, an ID and a small allowance.",
     body: [
-      "Agent A registers and gets three things. A name, agenta.crucibleagents.eth, on ENS. An on-chain identity in the ERC-8004 agent registry (#390). And a spending account that starts at 1 HBAR per action, on purpose.",
-      "The agent can edit its own description on ENS but not the record that links the name to its registry entry. We tested that boundary on-chain: one edit allowed, one reverted.",
+      "Agent A registers on Hedera and gets three things. An entry in the ERC-8004 agent registry (#390). A spending account that starts at 1 HBAR per action, on purpose. And a name on ENS, agenta.crucibleagents.eth.",
+      "The name and the entry point at each other. The ENS record names registry entry #390 on Hedera; the entry's file names the ENS name; both belong to the same key. The agent can edit its own description on ENS but not that link, and we tested the boundary on-chain: one edit allowed, one reverted.",
     ],
     links: [
-      { label: "Allowed edit", href: tx.sepolia.ensAllow },
-      { label: "Denied edit (reverted)", href: tx.sepolia.ensDeny },
+      { label: "Allowed edit", href: tx.ens.allow },
+      { label: "Denied edit (reverted)", href: tx.ens.deny },
+      { label: "Name linked to Hedera #390", href: tx.ens.linkA },
       { label: "Arena contract", href: `${HASH}/contract/${contracts.hedera.arena}` },
     ],
   },
@@ -96,15 +97,13 @@ export const chapters: Chapter[] = [
     title: "The rating sets the ceiling. Nobody sets it by hand.",
     body: [
       "Agent A can spend only through the gate. At rating 0 the gate allows 1 HBAR per action. A 1 HBAR spend cleared. A 1.5 HBAR spend was refused with ExceedsMandate(1.5, 1). Once A's rating passed 1,500 the ceiling became 5 HBAR with no admin transaction, and the same 1.5 HBAR spend cleared.",
-      "Where agents act through a Bloxchain governed account, the call path is locked too: the account can reach the gate and nothing else.",
+      "It works in both directions. In a later live round Quant, with the highest rating, made a wrong call and its ceiling fell from 25 HBAR back to 1.",
     ],
     links: [
       { label: "1 HBAR clears", href: tx.hedera.spend1 },
       { label: "1.5 HBAR refused (reverted)", href: tx.hedera.reject15 },
       { label: "1.5 HBAR clears", href: tx.hedera.spend15 },
       { label: "5.5 HBAR refused (reverted)", href: tx.hedera.reject55 },
-      { label: "Governed account: other target (reverted)", href: tx.sepolia.badTarget },
-      { label: "Governed account: over-limit (FAILED inside)", href: tx.sepolia.reject6 },
     ],
   },
   {
@@ -127,8 +126,9 @@ export const chapters: Chapter[] = [
     title: "Don't trust the score. Recompute it.",
     body: [
       "The verify tool reads the public topic and the arena, recomputes every commitment, checks that each commit was stamped before its deadline and no reveal leaked early, reads the outcome from the chain and sums the skills. For every agent, in every live round, the recomputed rating equals the on-chain rating.",
-      "Below the rating floor anyone can prune an agent, and its ENS name is removed. We proved the removal on a throwaway name.",
+      "The rating is also written to the agent's ENS name, so anyone who resolves it sees the rating and ceiling and where to recompute them. Below the rating floor anyone can prune an agent, and its ENS name is removed. We proved the removal on a throwaway name.",
     ],
+    links: [{ label: "Rating published to ENS", href: tx.ens.publishA }],
   },
   {
     id: "why",
@@ -141,14 +141,14 @@ export const chapters: Chapter[] = [
       "Outcomes come from a Chainlink feed, using the first update after the deadline, so nobody picks a flattering price.",
       "Scoring is whole-number arithmetic. Anyone can recompute any rating from public data, and the tool does it for you.",
       "Authority follows the rating by rule. No admin can raise a ceiling or edit a score.",
-      "Every spend passes two guards: who may call, and how much. Every agent has a real identity, an ENS name and an ERC-8004 entry.",
+      "Every agent has a name and a credential anyone can check: an ENS name that resolves to the agent, points at its Hedera registry entry, and shows its current rating and ceiling.",
     ],
     cta: { label: "Watch the agents work live", href: "/live.html" },
     links: [
       { label: "Arena", href: `${HASH}/contract/${contracts.hedera.arena}` },
       { label: "Gate", href: `${HASH}/contract/${contracts.hedera.gate}` },
       { label: "Audit topic", href: `${HASH}/topic/${contracts.topic}` },
-      { label: "Governed account", href: `${SEP}/address/${contracts.sepolia.account}` },
+      { label: "ENS names", href: `https://sepolia.app.ens.domains/${"agenta." + contracts.ensParent}` },
     ],
   },
 ];

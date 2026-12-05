@@ -127,7 +127,7 @@ export default function LiveApp() {
         {!s.started && !offline && (
           <div className="card-lite">
             <h1>Three agents. One real round.</h1>
-            <p>Each agent reads a live Chainlink price on Hedera testnet, reasons about it with a language model, and seals a forecast before the outcome exists. When the oracle resolves, their ratings change on-chain, and the ratings set what each agent may spend.</p>
+            <p>Each agent reads a live Chainlink price on Hedera testnet, reasons about it with a language model, and seals a forecast before the outcome exists. When the oracle resolves, their ratings change on Hedera, the ratings set what each agent may spend, and each rating is published to the agent's ENS name.</p>
             <p className="meta">{info ? (info.llm.ok ? `Model: ${info.llm.model} (${info.llm.provider}). A round takes roughly 10 to 25 minutes, mostly waiting for the next Chainlink update (its median gap is 4.5 minutes, sometimes much longer).` : `Model not ready: ${info.llm.detail}`) : "Connecting to the live server…"}</p>
             {msg && <p className="err">{msg}</p>}
           </div>
@@ -212,6 +212,15 @@ function AgentCard({ a, info, done }: { a: AgentUI; info: Info | null; done: boo
       )}
 
       {a.spend && <p className={`result ${a.spend.accepted ? "ok" : "no"}`}>Tried to spend {a.spend.amountHbar} HBAR against a {a.spend.ceilingHbar} HBAR ceiling: {a.spend.accepted ? "cleared" : "refused"}.</p>}
+      {a.published && (a.published.error
+        ? <p className="result no">Could not publish to ENS: {a.published.error}</p>
+        : <p className="result ok">Rating published to <a href={a.published.url} target="_blank" rel="noreferrer">{a.ens || base?.ens}</a> on ENS.</p>)}
+      {a.identity && (
+        <details className="identity">
+          <summary className={a.identity.ok ? "ok" : "no"}>Identity check, ENS and Hedera: {a.identity.checks.filter((c) => c.ok).length} of {a.identity.checks.length} passed</summary>
+          <ul>{a.identity.checks.map((c, i) => <li key={i} className={c.ok ? "ok" : "no"}>{c.name}</li>)}</ul>
+        </details>
+      )}
       {a.verify && <p className={`result ${a.verify.ok ? "ok" : "no"}`}>Recomputed from public data: {a.verify.recomputed.toLocaleString("en-US")} {a.verify.ok ? "equals" : "differs from"} on-chain {a.verify.onChain.toLocaleString("en-US")}.</p>}
       {done && a.hcs > 0 && <p className="meta">{a.hcs} messages on the public audit topic.</p>}
     </article>

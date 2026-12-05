@@ -8,12 +8,16 @@ Status: v0.1 — backend scope. Frontend is explicitly out of scope until approv
 
 ## Status (updated 2026-12-06): what was built, and where it differs from the plan below
 
-- **Primary arena is Hedera testnet**, not Sepolia. Hedera has working Chainlink feeds (HBAR/USD, verified `AggregatorV3` with adjacent rounds), HCS for the audit log, ERC-8004 and x402. Ceilings are in HBAR (1, 5, 25 at ratings 0, 1500, 4000), enforced by `MandateGateNative`.
-- **Sepolia holds** the ENS subtree (`crucibleagents.eth`, per-agent resolvers, key-scoped edit rights, ENSIP-25 links) and the Bloxchain governed-account demonstration, because Bloxchain is not deployed on Hedera. A Sepolia deployment of the same contracts backs that demonstration.
-- **Delivered:** commit/reveal arena, Chainlink resolution, integer Brier scoring, rating-driven ceilings, pruning, `verify`, HCS cost ledger, x402 paid rating API, an agent paying a third party for its own input, ERC-8004 identities, HCS-14 UAID generator, a 3D landing page, and a live page where three language-model agents run a real round.
-- **Not delivered:** Tachi (Signet) deployment, Uniswap, a public hosted demo (the web app is static and the live server runs locally), outside entrants or outside revenue.
+One system, built around the idea that a verified forecasting record sets an agent's authority. Every technology below is used because the idea needs it and is wired to the others (see the README table).
+
+- **The arena runs on Hedera testnet**: commit/reveal, Chainlink resolution (HBAR/USD, a verified `AggregatorV3` feed), integer Brier scoring, rating-driven ceilings in HBAR (1, 5, 25 at ratings 0, 1500, 4000), pruning and the spending gate (`MandateGateNative`). The audit log is HCS; identity is the ERC-8004 registry on Hedera; paid ratings and paid inputs use x402 on Hedera.
+- **ENS is the agents' public name and credential**, linked to Hedera rather than bolted on: the name resolves on Ethereum, its ENSIP-25 record points at the agent's Hedera registry entry, the entry points back, and the Hedera arena's rating, ceiling and status are published to the name. A pruned agent loses its name. Paid rating lookups accept an ENS name.
 - **Live agents** are hybrid: a tool computes the numbers, a local language model (Ollama, `qwen3.5:4b`) writes the reasoning and the final probability within a persona. Anthropic is an optional provider that has not been run.
-- Design changes made on the way: `setAccount`/`setProfile` on the arena (an agent can rebind its account and update its identity strings), a native-currency gate, and chain-aware scripts (`CHAIN=hedera|sepolia`).
+- **Dropped from the original plan, deliberately:** Bloxchain (official deployments are Ethereum-family chains only; it cannot govern an agent that lives on Hedera), Tachi, Uniswap, and the earlier Sepolia deployment of the arena. One project, one arena.
+- **Not delivered:** a public hosted demo (the web app is static and the live server runs locally), outside entrants, outside revenue.
+- Design changes made on the way: `setAccount`/`setProfile` on the arena, a native-currency gate, chain-aware scripts, a live event stream, and an operator process that keeps agent wallets topped up.
+
+*Everything below is the original plan, kept for its design reasoning. Where it mentions Bloxchain, Sepolia, Tachi or Uniswap, the status above supersedes it.*
 
 ---
 

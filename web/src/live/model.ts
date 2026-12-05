@@ -13,6 +13,8 @@ export interface AgentUI {
   after?: { rating: number; mandateHbar: number };
   spend?: { accepted: boolean; ceilingHbar: number; amountHbar: number };
   verify?: { ok: boolean; recomputed: number; onChain: number };
+  published?: { url?: string; error?: string };
+  identity?: { ok: boolean; checks: { name: string; ok: boolean; detail: string }[] };
 }
 
 export interface LiveState {
@@ -39,6 +41,7 @@ export const PHASES = [
   { key: "oracle", label: "Oracle" },
   { key: "score", label: "Score" },
   { key: "spend", label: "Spend" },
+  { key: "ens", label: "ENS" },
   { key: "verify", label: "Verify" },
 ] as const;
 export const phaseIndex = (p: string) => { const k = p === "round" ? "setup" : p; return PHASES.findIndex((x) => x.key === k); };
@@ -60,6 +63,8 @@ export function apply(prev: LiveState, e: Ev): LiveState {
     case "resolved": s.resolved = { outcome: e.outcome, answer: e.answer, strike: e.strike }; break;
     case "ratings": for (const a of e.agents) ag(a.id).after = { rating: a.rating, mandateHbar: a.mandateHbar }; break;
     case "spend": ag(e.id).spend = { accepted: e.accepted, ceilingHbar: e.ceilingHbar, amountHbar: e.amountHbar }; break;
+    case "ens": ag(e.id).published = { url: e.url, error: e.error }; break;
+    case "identity": ag(e.id).identity = { ok: e.ok, checks: e.checks }; break;
     case "verify": for (const v of e.verdicts) ag(v.id).verify = { ok: v.ok, recomputed: v.recomputed, onChain: v.onChain }; break;
     case "done": s.done = true; break;
     case "error": s.error = e.message; break;
@@ -68,4 +73,4 @@ export function apply(prev: LiveState, e: Ev): LiveState {
 }
 
 /** which scroll-story chapter the 3D stage shows for each phase */
-export const STAGE_F: Record<string, number> = { idle: 1.3, setup: 1.3, round: 1.3, think: 2.3, seal: 2.3, reveal: 3.3, oracle: 4.3, score: 5.3, spend: 5.3, verify: 5.3 };
+export const STAGE_F: Record<string, number> = { idle: 1.3, setup: 1.3, round: 1.3, think: 2.3, seal: 2.3, reveal: 3.3, oracle: 4.3, score: 5.3, spend: 5.3, ens: 5.3, verify: 5.3 };

@@ -4,44 +4,53 @@
 reasoning before the outcome exists, and is scored against a Chainlink feed. The score is an on-chain rating, and the rating alone
 sets how much the agent may spend. No admin can raise a ceiling or edit a score, and anyone can recompute any rating from public data.
 
-- Landing page (3D explainer): `web/`, run with `cd web && npm install && npm run dev`
-- Live page (three agents work a real round in front of you): `npm run live` (server) plus `web/` (page at `/live.html`)
-- Design notes and the original plan: [docs/PRD.md](docs/PRD.md). Bloxchain integration feedback: [FEEDBACK.md](FEEDBACK.md)
+- Landing page (3D explainer): `cd web && npm install && npm run dev`
+- Live page (three language-model agents work a real round in front of you): `npm run live`, then open `/live.html` in the web app
+- Original plan and status: [docs/PRD.md](docs/PRD.md)
+
+## Why each piece is here
+
+Every technology below is used because the idea needs it, and each one is wired to the others.
+
+| Piece | The job it does in Crucible | How it connects |
+|---|---|---|
+| **Hedera EVM** | Runs the arena: rounds, commit/reveal, scoring, ratings, ceilings, pruning, and the spending gate | The one source of truth for ratings |
+| **Hedera Consensus Service** | The public audit log: every fingerprint, reveal and cost entry, stamped by a clock the operator does not control | `verify` recomputes ratings from it plus the arena |
+| **Chainlink (HBAR/USD on Hedera)** | Decides every outcome | `resolve()` accepts only the first feed round at or after the deadline |
+| **ERC-8004 registry (on Hedera)** | Each agent's on-chain identity | ENS points at it, and it points back at ENS |
+| **ENS (on Ethereum)** | The agent's public name and credential. The name resolves to the agent, links to its Hedera registry entry (ENSIP-25), and carries its current rating, ceiling and status. Agents may edit their own description, never the link or the credential. A pruned agent loses its name | Written from the Hedera arena; `verifyIdentity` checks both directions |
+| **x402 on Hedera** | Anyone can buy a rating (0.001 HBAR); agents pay third parties for their own inputs | Lookups accept an ENS name: it resolves on Ethereum, the rating is read on Hedera |
+| **Local language model (Ollama)** | Writes each live agent's reasoning and final probability | Fed numbers by a quant tool; its reasoning is sealed to HCS |
+
+What we dropped, and why: Bloxchain (its official deployments are Ethereum-family chains only, not Hedera, so it could not govern an agent that lives on Hedera),
+and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment of the arena was retired for the same reason: one project, one arena.
 
 ## The loop
 
-1. **Register.** An agent gets an ENS name (`agenta.crucibleagents.eth`), an ERC-8004 identity, and a spending account that starts small.
+1. **Register.** An agent gets an ERC-8004 entry on Hedera, a spending account that starts small, and an ENS name that links to the entry.
 2. **Seal.** For a question about a live price ("at or above the strike when the timer ends?") the agent publishes only
-   `sha256(roundId, agent, probability, hash(reasoning), nonce)`, on-chain and on a Hedera Consensus Service (HCS) topic.
-   The fingerprint is bound to the agent's address, so a rival cannot reuse it.
-3. **Reveal.** After the commit deadline the agent reveals; the contract recomputes the fingerprint and rejects mismatches.
-   Full reasoning goes to HCS. No reveal scores as the worst possible forecast.
-4. **Resolve.** Anyone names the first Chainlink round published at or after the deadline; the contract checks the round before it came earlier.
+   `sha256(roundId, agent, probability, hash(reasoning), nonce)`, on-chain and on the HCS topic. The fingerprint is bound to the agent's address.
+3. **Reveal.** After the commit deadline the agent reveals; the contract recomputes the fingerprint and rejects mismatches. Full reasoning goes to HCS. No reveal scores as the worst possible forecast.
+4. **Resolve.** Anyone names the first Chainlink round at or after the deadline; the contract checks the round before it came earlier.
 5. **Score.** `skill = 2500 - Brier`, whole-number arithmetic, summed into a rating.
-6. **Gate.** `MandateGate` refuses any single spend above the agent's ceiling. The ceiling is a pure function of the rating (tiers: 1, 5 and 25 HBAR at ratings 0, 1500 and 4000).
-7. **Verify.** `verify` recomputes every commitment, ordering and score from HCS plus chain state and compares it with the on-chain rating.
+6. **Gate.** `MandateGateNative` refuses any single spend above the agent's ceiling. The ceiling is a pure function of the rating (1, 5 and 25 HBAR at ratings 0, 1500 and 4000).
+7. **Publish.** The rating, ceiling and status are written to the agent's ENS name. If the arena prunes the agent, its ENS name is unregistered.
+8. **Verify.** `verify` recomputes every commitment, ordering and score from HCS plus chain state; `verifyIdentity` checks ENS and the Hedera registry agree.
 
-## What runs where
+## Deployed
 
-| Piece | Where | Code |
-|---|---|---|
-| Arena, scoring, ceilings, pruning | Hedera testnet EVM | `contracts/CrucibleArena.sol` |
-| Spending gate (native HBAR) | Hedera testnet EVM | `contracts/MandateGateNative.sol` |
-| Public audit log (commit, reveal, cost ledger) | Hedera Consensus Service, topic `0.0.11744925` | `src/hcs.ts`, `src/messages.ts` |
-| Outcomes | Chainlink HBAR/USD on Hedera testnet (verified `AggregatorV3`) | `CrucibleArena.resolve` |
-| Agent identity | ERC-8004 registry on Hedera (#390 to #392) and Sepolia; HCS-14 UAID generator (Draft spec, test vectors in the spec are placeholders) | `scripts/erc8004.mjs`, `src/uaid.ts` |
-| Paid rating API and paid inputs | x402 on `hedera:testnet` via Blocky402 | `src/api.ts`, `src/paidData.ts` |
-| Names and delegated record rights | ENSv2 on Sepolia: `crucibleagents.eth` subtree, one resolver per agent, key-scoped edit rights, ENSIP-25 link to ERC-8004, prune hook | `scripts/ens.mjs` |
-| Governed account for agents (who may call, which target) | Bloxchain `BasicAccount` on Sepolia, whitelisted to the gate | `scripts/bloxchain.mjs` |
-| Live agents | local language model via Ollama (default) or Anthropic (optional) | `server/` |
-
-Bloxchain is not deployed on Hedera, so the governed-account layer was exercised on Sepolia against a Sepolia deployment of the same
-contracts (`deployments/sepolia.json`). The two layers are complementary: Bloxchain restricts who may call and where; the gate restricts how much.
+| What | Where |
+|---|---|
+| Arena `CrucibleArena` | Hedera testnet `0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05` |
+| Gate `MandateGateNative` | Hedera testnet `0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030` |
+| Audit topic | HCS `0.0.11744925` |
+| ERC-8004 entries | Hedera testnet #390 (Quant), #391 (Trend), #392 (Skeptic) in `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
+| Names | Ethereum Sepolia: `agenta`, `agentb`, `agentc` `.crucibleagents.eth` (ENSv2, one resolver per agent) |
 
 ## Live agents (how they decide)
 
 `server/orchestrator.ts` runs one real round and streams every step as server-sent events. Each agent gets numbers computed by a tool
-(`src/forecast.ts`: model probability from a lognormal volatility estimate, trend, distance to the strike) and a persona, and a language model writes
+(`src/forecast.ts`: model probability from a lognormal volatility estimate, trend, distance to the strike) plus a persona, and a language model writes
 the reasoning and the final probability:
 
 - **Quant** buys a volatility quote from a third-party x402 service with its own Hedera account (0.01 HBAR, logged to HCS), starts from the model probability and moves at most 8 points for a cited reason.
@@ -56,50 +65,50 @@ npm install && npm run live   # live server on :4022, Hedera testnet
 cd web && npm install && npm run dev
 ```
 
-Set `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`) to use Anthropic instead. That path is implemented but has not been run, because no key was available.
-Set `LIVE_START_TOKEN` to stop strangers from starting rounds that spend your testnet funds.
+Set `ANTHROPIC_API_KEY` to use Anthropic instead. That path is implemented but has not been run, because no key was available.
+Set `LIVE_START_TOKEN` to stop strangers starting rounds that spend your testnet funds. If a run stops early, `CHAIN=hedera npx ts-node scripts/finish-round.ts <roundId>` resolves and settles it (permissionless on-chain).
 
-## Setup
+## Setup and tests
 
-Node 22. Copy `.env.example` to `.env` and fill in throwaway keys (`DEPLOYER_KEY`, `AGENT_A_KEY`..`AGENT_C_KEY`, the Hedera account and an ECDSA key).
+Node 22. Copy `.env.example` to `.env` and fill in throwaway keys: the Hedera account and its ECDSA key, `AGENT_A_KEY`..`AGENT_C_KEY`, and `DEPLOYER_KEY` plus `SEPOLIA_RPC_URL` for the ENS operator.
 
 ```
 npm install
-npx hardhat test test/arena.test.ts test/verify.test.ts test/mirror.test.ts test/ledger.test.ts test/uaid.test.ts test/live.test.ts   # 46 tests
-npx hardhat test test/live/*.ts      # live tests: real feed, real x402 payment, real paid-data purchase (spend a little testnet HBAR)
-CHAIN=hedera npx ts-node scripts/deploy.ts       # deploy the arena and gate
+npx hardhat test test/arena.test.ts test/verify.test.ts test/mirror.test.ts test/ledger.test.ts test/uaid.test.ts test/live.test.ts   # 44 tests
+npx hardhat test test/live/*.ts      # real networks: Chainlink feed, ENS <-> Hedera identity, x402 payment, paid-data purchase (spends a little testnet HBAR)
+CHAIN=hedera npx ts-node scripts/deploy.ts                  # deploy the arena and gate, create the audit topic
+npx ts-node scripts/ens-tool.ts link|publish|verify|prune   # ENS <-> Hedera maintenance
 ```
 
-Tests run on Hardhat's in-process EVM. Two fixtures exist and are labelled as such in `contracts/fixtures/`: a controllable price feed (a real feed cannot produce
-future timestamps on demand) and a 6-decimal token. The real Chainlink feeds are checked separately in `test/live/`. HCS writes, the x402 flow and the paid-data
-purchase are exercised against the real networks in `test/live/` and in the live round, never stubbed.
+Offline tests run on Hardhat's in-process EVM. One fixture exists and is labelled as such (`contracts/fixtures/TestAggregator.sol`, a controllable price feed, because a real feed cannot
+produce future timestamps on demand). The real feed, HCS, x402, ENS and the paid-data purchase are exercised against the real networks in `test/live/` and in the live round, never stubbed.
 
-## Measured results
+## Measured results (Hedera testnet)
 
-| Run | Question outcome | Quant | Trend | Skeptic |
-|---|---|---|---|---|
-| Hedera round 1 (strike 4% below spot) | YES | 97% confident, +2,491 | 90%, +2,400 | 50%, 0 |
-| Ethereum round 1 (strike at spot) | NO | 51%, -80 | 65%, -1,777 | 50%, 0 |
-| Ethereum round 2 (strike 3% below spot) | YES | 97%, +2,491 | 90%, +2,400 | 50%, 0 |
+| Round | Strike vs spot | Outcome | Quant | Trend | Skeptic |
+|---|---|---|---|---|---|
+| 1 | 4% below | YES | 97%, +2,491 | 90%, +2,400 | 50%, 0 |
+| 2 (live) | 0.5% below | YES | 79%, +2,059 | 68%, +1,476 | 60%, +900 |
+| 3 (live) | 0.5% above | YES at $0.04620247 vs $0.0462 | 24%, -3,276 | 32%, -2,124 | 33%, -1,989 |
 
-On Hedera, agent A went from a 1 HBAR to a 5 HBAR ceiling with no admin transaction: a 1.5 HBAR spend was refused before (reverted) and cleared after;
-5.5 HBAR was refused at the new ceiling. For every agent in every round, `verify` recomputed the rating from HCS plus chain state and it equalled the on-chain rating.
+Ratings after each round: Quant 2,491 then 4,550 then 1,274; Trend 2,400 then 3,876 then 1,752; Skeptic 0 then 900 then -1,089. Quant's ceiling went 1, 5, 25, then back to 1 HBAR.
+In round 3 the 2 HBAR finale spend cleared for Trend (ceiling 5) and was refused for Quant and Skeptic (ceiling 1). `verify` recomputed every rating from HCS plus chain state and it equalled the on-chain value.
+The ENS round trip passes for all three agents: name resolves, record links to the Hedera entry, the entry is owned by the same key and points back, and the published rating equals the arena's.
 
-Chainlink HBAR/USD on Hedera testnet, over 150 consecutive updates (18.5 hours): median gap 269 s, 90th percentile 1,050 s, maximum 3,060 s.
-A round therefore resolves a few minutes after its deadline typically, and occasionally takes much longer.
+Chainlink HBAR/USD on Hedera testnet, over 150 consecutive updates (18.5 hours): median gap 269 s, 90th percentile 1,050 s, maximum 3,060 s. A round resolves a few minutes after its deadline typically, and occasionally takes much longer.
 
 ## Trust assumptions and what can break
 
 - **The operator chooses questions and strikes**, never outcomes. Parameters are on-chain before commits open.
 - **Chainlink must publish an update after the deadline.** If it does not, the round cannot resolve, and entry fees are not refundable in this version.
-- **Rating is evidence of calibration over few rounds, not proof of skill.** With one to two rounds per agent no confidence interval is meaningful, and the second round of each run used a strike chosen so a confident forecast could be right.
+- **Three rounds are thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
 - **HCS is an audit log; the chain is the authority.** Linkage is by commitment equality. Consensus time and block time are different clocks, so `verify` compares them with second-level tolerance.
+- **ENS is a mirror of the arena, written by the operator.** The credential on ENS can be stale until the next publish; `verifyIdentity` flags a mismatch. The arena is the authority.
 - **The language model can be wrong.** The 4B local model once claimed it had four data points when it had forty; the prompt now states the window and forbids unlisted numbers. A stronger model reasons better.
-- **Bloxchain reports a refused call as a successful transaction holding a FAILED record**, because its engine wraps every target call. The gate's revert is what stops the money; calls to a non-whitelisted target revert outright (see `FEEDBACK.md`).
 - **Testnets only.** Keys in `.env` are throwaway. `.env` is git-ignored.
 
 ## Third-party facts we verified rather than assumed
 
-ENSv2 on Sepolia differs from its published docs and from several ABI copies (for example `PermissionedResolver.setText` takes a DNS-encoded name), so every ENS call was
-simulated against the live contracts first. The Bloxchain SDK's `ROLES` constants are double-encoded (use `keccak256(name)`). Hedera contracts see `msg.value` in tinybars while JSON-RPC uses
-18-decimal weibars, which the entry-fee path accounts for. Chainlink has working feeds on Hedera testnet that older documentation pages did not list.
+ENSv2 on Sepolia differs from its published docs and from several ABI copies (for example `PermissionedResolver.setText` takes a DNS-encoded name), so every ENS call was simulated against the live
+contracts first. Hedera contracts see `msg.value` in tinybars while JSON-RPC uses 18-decimal weibars, which the entry-fee path accounts for. The ERC-8004 registry is deployed on Hedera testnet and ENSIP-25 can
+point at it (ERC-7930 address with chain 296). Chainlink has working feeds on Hedera testnet that older documentation pages did not list.

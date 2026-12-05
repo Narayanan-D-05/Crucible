@@ -71,3 +71,12 @@
 /* live mode: the stepper already shows where we are, so hide the map pills and any empty status tags */
 [data-live-mode] .pill.station { display: none; }
 .lbl[data-live]:empty { display: none !important; }
+
+.result a { color: inherit; text-underline-offset: 2px; }
+.identity { margin-top: 0.5rem; font: 600 0.84rem/1.35 var(--display); }
+.identity summary { cursor: pointer; }
+.identity summary.ok { color: #1b8a5a; }
+.identity summary.no { color: #c0391a; }
+.identity ul { margin: 0.35rem 0 0; padding-left: 1.1rem; font-weight: 500; font-size: 0.78rem; }
+.identity li.ok { color: var(--ink-soft); }
+.identity li.no { color: #c0391a; }
