@@ -87,10 +87,9 @@ export default function LiveApp() {
   // the reveal board shows what the agents actually forecast, once they have
   useEffect(() => {
     const ds = (["A", "B", "C"] as const).map((id) => ({ id, d: s.agents[id].decision, name: s.agents[id].name }));
-    if (ds.some((x) => x.d)) {
-      boardRt.reveal = ["Forecasts", ...ds.map((x) => `${x.name.padEnd(8)} ${x.d ? `${x.d.probBps / 100}% YES` : "thinking"}`)];
-      boardRt.version += 1;
-    }
+    // a new round clears the board too: show "waiting" until this round's forecasts exist
+    boardRt.reveal = ["Forecasts", ...ds.map((x) => `${x.name.padEnd(8)} ${x.d ? `${x.d.probBps / 100}% YES` : "waiting"}`)];
+    boardRt.version += 1;
   }, [s.agents.A.decision, s.agents.B.decision, s.agents.C.decision]);
 
   const start = async () => {

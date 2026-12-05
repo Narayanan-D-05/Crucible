@@ -46,7 +46,9 @@ export const PHASES = [
 ] as const;
 export const phaseIndex = (p: string) => { const k = p === "round" ? "setup" : p; return PHASES.findIndex((x) => x.key === k); };
 
-export function apply(prev: LiveState, e: Ev): LiveState {
+export function apply(before: LiveState, e: Ev): LiveState {
+  // "setup" is always the first event of a run, so it starts from a clean slate: nothing from the previous round may survive
+  const prev = e.t === "phase" && e.phase === "setup" ? initial() : before;
   const s: LiveState = { ...prev, agents: { A: { ...prev.agents.A }, B: { ...prev.agents.B }, C: { ...prev.agents.C } } };
   const ag = (id: string) => s.agents[id as AgentId];
   switch (e.t) {

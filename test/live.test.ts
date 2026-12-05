@@ -103,4 +103,27 @@ describe("live: event stream becomes UI state", () => {
     expect(phaseIndex("oracle")).to.be.greaterThan(phaseIndex("reveal"));
     expect(phaseIndex("nope")).to.equal(-1);
   });
+  it("starting a new round leaves nothing of the previous round behind", () => {
+    const finished = replay();
+    expect(finished.done).to.equal(true);
+    expect(finished.resolved?.outcome).to.equal("YES");
+    // the first event of the next run
+    const next = apply(finished, { t: "phase", at, phase: "setup", detail: "go again" });
+    expect(next.done).to.equal(false);
+    expect(next.resolved).to.equal(undefined);
+    expect(next.round).to.equal(undefined);
+    expect(next.feed).to.equal(undefined);
+    for (const id of ["A", "B", "C"] as const) {
+      expect(next.agents[id].decision, id).to.equal(undefined);
+      expect(next.agents[id].after, id).to.equal(undefined);
+      expect(next.agents[id].spend, id).to.equal(undefined);
+      expect(next.agents[id].verify, id).to.equal(undefined);
+      expect(next.agents[id].thought, id).to.equal("");
+      expect(next.agents[id].txs, id).to.have.length(0);
+    }
+    // and the next run's events then build up normally
+    const again = apply(next, { t: "decision", at, id: "B", probBps: 6100, reasoning: "new", model: "m", ms: 1, modelProb: 60 });
+    expect(again.agents.B.decision?.probBps).to.equal(6100);
+    expect(again.agents.A.decision).to.equal(undefined);
+  });
 });
