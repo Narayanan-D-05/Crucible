@@ -5,7 +5,6 @@ import { Labels } from "./scene/Labels";
 import { view } from "./scene/world";
 import { initDom } from "./dom";
 import { chapters } from "./content/chapters";
-import { agents } from "./content/data";
 
 // Scroll length per chapter (in viewport heights). The gate chapter is a small story, so it gets the longest stretch.
 const LEN: Record<string, number> = { top: 3.8, registry: 1.7, commit: 1.6, reveal: 1.6, resolve: 1.6, score: 1.7, gate: 3.4, market: 1.7, verify: 1.7, why: 1.6 };
@@ -62,7 +61,7 @@ export default function App() {
 
       <header className="bar">
         <a className="mark" href="#top" onClick={(e) => { e.preventDefault(); go("top"); }} aria-label="Crucible, back to top">
-          <span className="mark-dots" aria-hidden="true">{agents.map((a) => <i key={a.id} style={{ background: a.color }} />)}</span>
+          <img className="mark-logo" src="/logo.svg" alt="" width="30" height="30" />
           Crucible
         </a>
         <a className="bar-link" href="/live.html">Watch a live round</a>

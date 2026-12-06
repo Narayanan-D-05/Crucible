@@ -25,6 +25,7 @@ body { margin: 0; color: var(--ink); font-family: var(--text); -webkit-font-smoo
 .bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem var(--gutter); pointer-events: none; }
 .bar > * { pointer-events: auto; }
 .mark { display: inline-flex; align-items: center; gap: 0.6rem; font: 700 1.2rem/1 var(--display); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.mark-logo { display: block; border-radius: 8px; }
 .mark-dots { display: inline-flex; gap: 3px; }
 .mark-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12); }
 .bar-link { font: 600 0.9rem/1 var(--display); color: var(--ink); text-decoration: none; padding: 0.55rem 1rem; border-radius: 99px; background: rgba(255, 250, 242, 0.75); backdrop-filter: blur(8px); transition: background 0.2s, color 0.2s; }
