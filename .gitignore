@@ -18,3 +18,6 @@ logs/live-events.log
 logs/web-*.log
 deployments/live-state.json
 /*.png
+
+# scratch event streams from hosted test runs
+logs/render-events.log
