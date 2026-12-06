@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { partialReasoning, llmConfig } from "../server/llm";
+import { partialReasoning, llmConfig, llmReady } from "../server/llm";
 import { features, volatilityForecaster, type Obs } from "../src/forecast";
 import * as fs from "node:fs";
 import * as ts from "typescript";
@@ -23,12 +23,17 @@ describe("live: model output parsing", () => {
     expect(partialReasoning('{"reasoning":"He said \\"hold\\" twice","probYesPercent":71}')).to.equal('He said "hold" twice');
     expect(partialReasoning('{"reasoning":"line one\\nline two')).to.equal("line one line two");
   });
-  it("picks the local model by default and Anthropic only when asked or keyed", () => {
-    expect(llmConfig({}).provider).to.equal("ollama");
-    expect(llmConfig({}).model).to.equal("qwen3.5:4b");
-    expect(llmConfig({ ANTHROPIC_API_KEY: "k" }).provider).to.equal("anthropic");
-    expect(llmConfig({ ANTHROPIC_API_KEY: "k", LLM_PROVIDER: "ollama" }).provider).to.equal("ollama");
-    expect(llmConfig({ OLLAMA_MODEL: "llama3.2" }).model).to.equal("llama3.2");
+  it("uses NVIDIA NIM with the Nemotron Ultra model by default, and lets NIM_MODEL override it", () => {
+    const c = llmConfig({ NIM_API_KEY: "k" });
+    expect(c.provider).to.equal("nim");
+    expect(c.model).to.equal("nvidia/nemotron-3-ultra-550b-a55b");
+    expect(c.url).to.equal("https://integrate.api.nvidia.com/v1");
+    expect(llmConfig({ NIM_MODEL: "nvidia/nemotron-3.5-lightning-30b-a3b" }).model).to.equal("nvidia/nemotron-3.5-lightning-30b-a3b");
+  });
+  it("refuses to run without a key instead of substituting an answer", async () => {
+    const r = await llmReady(llmConfig({}));
+    expect(r.ok).to.equal(false);
+    expect(r.detail).to.contain("NIM_API_KEY");
   });
 });
 
