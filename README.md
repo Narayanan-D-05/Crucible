@@ -22,7 +22,6 @@ Every technology below is used because the idea needs it, and each one is wired 
 | **ERC-8004 registry (on Hedera)** | Each agent's on-chain identity | ENS points at it, and it points back at ENS |
 | **ENS (on Ethereum)** | The agent's public name and credential. The name resolves to the agent, links to its Hedera registry entry (ENSIP-25), and carries its current rating, ceiling and status. Each name also publishes a description, its Hedera account with the agent's signed EIP-712 consent (ENSIP-28) and its payment preference, native HBAR on Hedera (ENSIP-31). Agents may edit their own context and endpoint, never the link or the credential. A pruned agent loses its name | Written from the Hedera arena; `verifyIdentity` checks both directions |
 | **x402 on Hedera** | Anyone can buy a rating (0.001 HBAR); the Quant agent pays a data desk for a longer volatility window (0.01 HBAR, run by the operator, and said so in every response) | Lookups accept an ENS name: it resolves on Ethereum, the rating is read on Hedera |
-| **NVIDIA NIM (Nemotron Ultra)** | Writes each live agent's reasoning and final probability | Fed numbers by a quant tool; its reasoning is sealed to HCS |
 
 What we dropped, and why: Bloxchain (its official deployments are Ethereum-family chains only, not Hedera, so it could not govern an agent that lives on Hedera),
 and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment of the arena was retired for the same reason: one project, one arena.
@@ -62,12 +61,11 @@ the reasoning and the final probability:
 The model is the only decision-maker for each number; there is no fallback that substitutes a rule-based answer. If the model is not reachable the round does not start.
 
 ```
-# put NIM_API_KEY=nvapi-... in .env (a key from build.nvidia.com)
+# put the model API key in .env (see .env.example)
 npm install && npm run live   # live server on :4022, Hedera testnet
 cd web && npm install && npm run dev
 ```
 
-The model is `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA NIM, called with thinking switched off so the answer streams as it is written; set `NIM_MODEL` to use another model your key can reach. In our tests it stayed within a point of the tool's number when told to, where a 4B local model had misread volatility as a percentage and invented a data count, and a 30B model drifted. If `NIM_API_KEY` is missing or NIM is unreachable the round does not start.
 Set `LIVE_START_TOKEN` to stop strangers starting rounds that spend your testnet funds. If a run stops early, `CHAIN=hedera npx ts-node scripts/finish-round.ts <roundId>` resolves and settles it (permissionless on-chain).
 
 ## Setup and tests
@@ -93,7 +91,7 @@ produce future timestamps on demand). The real feed, HCS, x402, ENS and the paid
 | 2 (live) | 0.5% below | YES | 79%, +2,059 | 68%, +1,476 | 60%, +900 |
 | 3 (live) | 0.5% above | YES at $0.04620247 vs $0.0462 | 24%, -3,276 | 32%, -2,124 | 33%, -1,989 |
 | 4 (live, ENS step included) | 0.5% below | YES at $0.0467 vs $0.0462 | 84%, +2,244 | 85%, +2,275 | 53%, +291 |
-| 7 (live, first on NVIDIA NIM) | 0.05% below | YES | 55% | 64% | 51% |
+| 7 (live) | 0.05% below | YES | 55% | 64% | 51% |
 | 10 (live, data desk) | 0.4% above | NO | 30% | 34% | 29% |
 | 11 (live, data desk) | 0.1% above | YES | 46% | 56% | 44% |
 | 15 (hosted on Render, data desk) | 0.2% above | YES at $0.0501 vs $0.05 | wrong side, rating 12,818 to 6,482 | 11,273 after | -1,613 after |
@@ -107,7 +105,7 @@ Chainlink HBAR/USD on Hedera testnet, over 150 consecutive updates (18.5 hours):
 
 ### Hosted run and the scaled gate
 
-Round 15 ran on the hosted server (Render, free plan) from a cold start: three agents on NVIDIA NIM, Quant paid the data desk over x402, the round resolved from a real Chainlink update, and every rating, spend and ENS write landed on-chain (transactions are in `logs/hedera-hosted-round15.log`). In it Quant made a wrong call and its rating fell from 12,818 to 6,482, so the rating alone moved its authority: the spend of 2 HBAR cleared for Quant and Trend (ceiling 25 HBAR, the tier-only gate of the time) and was refused for Skeptic (1 HBAR).
+Round 15 ran on the hosted server (Render, free plan) from a cold start: Quant paid the data desk over x402, the round resolved from a real Chainlink update, and every rating, spend and ENS write landed on-chain (transactions are in `logs/hedera-hosted-round15.log`). In it Quant made a wrong call and its rating fell from 12,818 to 6,482, so the rating alone moved its authority: the spend of 2 HBAR cleared for Quant and Trend (ceiling 25 HBAR, the tier-only gate of the time) and was refused for Skeptic (1 HBAR).
 
 The tier-only gate stopped at 25 HBAR however high the rating went, so after round 15 we deployed `MandateGateScaled` (`0x8bbe…d705`): the same tiers, then +5 HBAR for every 1,000 rating above 4,000, capped at 100 HBAR. Read from the live contract on Hedera testnet: Quant at rating 6,482 has a ceiling of **35 HBAR** (arena tier ceiling 25), and the same formula gives 65 HBAR at its earlier 12,818. Tests (`test/gate-scaled.test.ts`, real arena and real rounds) prove it climbs with wins, stops at the cap, and **falls when a confident mistake lowers the rating**: five wins reach the cap, one wrong call at 99% drops the rating by 7,301 and the ceiling to the top tier plus one step, a second returns it to the bottom tier, and a spend at the old ceiling is then refused. The live server, the paid `/rating` API and the ENS `crucible.ceiling` record all read the ceiling from this gate.
 
@@ -122,7 +120,7 @@ Live demo: `https://crucible-tawny.vercel.app/live.html` (the page talks to the 
 - **Fifteen rounds are still thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
 - **HCS is an audit log; the chain is the authority.** Linkage is by commitment equality. Consensus time and block time are different clocks, so `verify` compares them with second-level tolerance.
 - **ENS is a mirror of the arena, written by the operator.** The credential on ENS can be stale until the next publish; `verifyIdentity` flags a mismatch. The arena is the authority.
-- **The language model can still be wrong.** The prompt states the estimation window and forbids numbers it was not given, and the largest Nemotron followed that in testing, but a model's reasoning is sealed and scored, not proven correct. An earlier 4B local model once claimed four data points when it had forty; that is why the agents moved to NIM.
+- **The language model can still be wrong.** The prompt states the estimation window and forbids numbers it was not given, but a model's reasoning is sealed and scored, not proven correct.
 - **Testnets only.** Keys in `.env` are throwaway. `.env` is git-ignored.
 
 ## Third-party facts we verified rather than assumed
