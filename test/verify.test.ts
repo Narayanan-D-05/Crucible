@@ -68,6 +68,21 @@ describe("verify (recompute rating from HCS + chain)", () => {
     expect(report.rounds[0].checks.find((c) => c.name === "hcs reveal recomputes to commitment")!.ok).to.equal(false);
   });
 
+  it("lists a never-resolved round but does not let it decide the verdict", async () => {
+    const s = await scenario();
+    const feedAddr = await (await ethers.getContractFactory("TestAggregator")).deploy().then((f) => f.getAddress());
+    const now = await time.latest();
+    await s.arena.createRound("abandoned", feedAddr, 2000n, now + 100, now + 150, now + 200, FEE);
+    const d = { roundId: 2n, agent: s.alice.address as Hex, probBps: 7000, reasoning: "x", nonce: newNonce() };
+    await s.arena.connect(s.alice).commit(2, commitmentOf(d), { value: FEE }); // on-chain only: the server stopped before the HCS post
+    const report = await verifyAgent({ client: s.client, arena: await s.arena.getAddress() as Hex, agent: s.alice.address as Hex,
+      records: [rec(s.base.commit, s.commitTs), rec(s.base.reveal, s.revealTs)] });
+    expect(report.ok).to.equal(true);
+    const r2 = report.rounds.find((r) => r.roundId === 2n)!;
+    expect(r2.counted).to.equal(false);
+    expect(r2.checks.find((c) => c.name === "hcs commit matches on-chain commitment")!.ok).to.equal(false); // still reported
+  });
+
   it("FAILS when the HCS commit is missing (no independent timestamp)", async () => {
     const s = await scenario();
     const report = await verifyAgent({ client: s.client, arena: await s.arena.getAddress() as Hex, agent: s.alice.address as Hex,

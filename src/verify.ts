@@ -9,7 +9,8 @@ const abi = arenaArtifact.abi as any;
 const NS = 1_000_000_000n;
 
 export interface Check { name: string; ok: boolean; detail?: string }
-export interface RoundReport { roundId: bigint; checks: Check[]; skill: bigint | null }
+/** `counted` is false for a round that was never resolved: it cannot affect any rating, so it is listed but does not decide the verdict. */
+export interface RoundReport { roundId: bigint; checks: Check[]; skill: bigint | null; counted: boolean }
 export interface VerifyReport { agent: Hex; rounds: RoundReport[]; recomputedRating: bigint; onChainRating: bigint; ok: boolean }
 
 /** Recomputes an agent's rating from (a) the HCS audit topic and (b) chain state, and compares to arena.rating. */
@@ -72,9 +73,9 @@ export async function verifyAgent(opts: {
       if (settled) recomputed += skill;
       else add("settled on-chain", false, "not yet settled; excluded from rating");
     }
-    rounds.push({ roundId: id, checks, skill });
+    rounds.push({ roundId: id, checks, skill, counted: resolved });
   }
-  const ok = recomputed === onChainRating && rounds.every((r) => r.checks.filter((c) => c.name !== "settled on-chain" && c.name !== "round resolved").every((c) => c.ok));
+  const ok = recomputed === onChainRating && rounds.filter((r) => r.counted).every((r) => r.checks.filter((c) => c.name !== "settled on-chain" && c.name !== "round resolved").every((c) => c.ok));
   return { agent, rounds, recomputedRating: recomputed, onChainRating, ok };
 }
 
