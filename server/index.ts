@@ -1,11 +1,26 @@
 import express from "express";
 import { Live } from "./orchestrator";
 import { verifyIdentity } from "../src/ens";
-import { env } from "../scripts/lib";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { env, pub, feedAbi, FEED, ROOT, loadDeployment } from "../scripts/lib";
+import { createApp } from "../src/api";
+import { createDataDesk } from "../src/dataDesk";
 
 const live = new Live();
+
+/** The x402 data desk the Quant agent buys from: the last 150 Chainlink updates, priced at 0.01 HBAR. */
+export async function feedHistory(n: number) {
+  const [id] = await pub.readContract({ address: FEED, abi: feedAbi, functionName: "latestRoundData" });
+  const rows = await Promise.all(Array.from({ length: n }, (_, i) => pub.readContract({ address: FEED, abi: feedAbi, functionName: "getRoundData", args: [id - BigInt(n - 1 - i)] })));
+  return rows.map((r) => ({ t: Number(r[3]), price: Number(r[1]) / 1e8 }));
+}
 const app = express();
 app.use(express.json());
+app.use("/desk", createDataDesk({
+  history: () => feedHistory(150), payTo: env.X402_MERCHANT_ID, priceTinybar: "1000000",
+  facilitatorUrl: env.X402_FACILITATOR_URL || "https://api.testnet.blocky402.com",
+}));
 
 // Optional: set LIVE_START_TOKEN to stop strangers from spending testnet funds on your behalf.
 const guard = (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -23,9 +38,21 @@ app.get("/api/agent/:name", async (req, res) => {
   try { res.json(await verifyIdentity(req.params.name)); } catch (e: any) { res.status(502).json({ error: String(e.message ?? e) }); }
 });
 
-app.post("/api/live/start", guard, (_req, res) => {
-  try { live.start(); res.json({ ok: true }); } catch (e: any) { res.status(409).json({ error: String(e.message ?? e) }); }
+app.post("/api/live/start", guard, async (_req, res) => {
+  try { await live.preflight(); live.start(); res.json({ ok: true }); } catch (e: any) { res.status(409).json({ error: String(e.message ?? e) }); }
 });
+
+// The paid rating lookup (x402 on Hedera) and the free recompute, under /api/x402. An ENS name resolves on Sepolia first.
+const D: any = loadDeployment();
+app.use("/api/x402", createApp({
+  rpcUrl: env.HEDERA_RPC_URL || "https://testnet.hashio.io/api", arena: D.arena, topicId: D.topicId,
+  payTo: env.X402_MERCHANT_ID, priceTinybar: env.X402_PRICE_TINYBAR || "100000",
+  facilitatorUrl: env.X402_FACILITATOR_URL || "https://api.testnet.blocky402.com", ensRpcUrl: env.SEPOLIA_RPC_URL,
+}));
+
+// In a deployment the built web app is served from this same process (so /api is same-origin).
+const dist = path.join(ROOT, "web", "dist");
+if (fs.existsSync(dist)) app.use(express.static(dist));
 
 // Server-sent events: replays everything so far, then streams new events as they happen.
 app.get("/api/live/events", (req, res) => {

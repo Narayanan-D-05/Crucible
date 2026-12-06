@@ -5,7 +5,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { parseEther, type Hex } from "viem";
+import { formatEther, parseEther, type Hex } from "viem";
 import { pub, wallet, account, arenaAbi, gateNativeAbi, feedAbi, FEED, FEED_NAME, env, loadDeployment, sleep, explorer, FEE_CONTRACT, FEE_TX_VALUE, ROOT } from "../scripts/lib";
 import { HcsWriter } from "../src/hcs";
 import { fetchTopic } from "../src/mirror";
@@ -27,7 +27,7 @@ const MAX_REASON = 520; // an HCS message must stay under 1024 bytes
 interface Persona { id: "A" | "B" | "C"; key: string; ens: string; name: string; temp: number; buysData: boolean; brief: string }
 export const PERSONAS: Persona[] = [
   { id: "A", key: "AGENT_A_KEY", ens: "agenta.crucibleagents.eth", name: "Quant", temp: 0.3, buysData: true,
-    brief: "You are Quant. You trust the model probability, which was computed from volatility you paid a third party for. Start from it. Move at most 8 points, and only for a concrete reason you can cite from the numbers." },
+    brief: "You are Quant. You trust the model probability, which was computed from a longer-window volatility quote you paid the data desk for. Start from it. Move at most 8 points, and only for a concrete reason you can cite from the numbers." },
   { id: "B", key: "AGENT_B_KEY", ens: "agentb.crucibleagents.eth", name: "Trend", temp: 0.5, buysData: false,
     brief: "You are Trend. You trust momentum. Start from the model probability and lean toward the direction of the recent trend, by at most 15 points. Say which trend number you leaned on." },
   { id: "C", key: "AGENT_C_KEY", ens: "agentc.crucibleagents.eth", name: "Skeptic", temp: 0.4, buysData: false,
@@ -70,13 +70,38 @@ export class Live {
     return { running: this.running, llm: { ...(await llmReady(this.cfg)), provider: this.cfg.provider, model: this.cfg.model }, agents: rows, arena: D.arena, gate: D.gate, topic: D.topicId, last: this.last };
   }
 
+  /** The last finished round is kept on disk so a restart, or a visitor arriving between rounds, still sees a complete run. */
+  private static LAST = path.join(ROOT, "deployments", "last-round.json");
+  private endedAt = 0;
+  constructor() {
+    try {
+      const saved = JSON.parse(fs.readFileSync(Live.LAST, "utf8")) as Ev[];
+      if (Array.isArray(saved) && saved.some((e) => e.t === "done")) { this.history = saved; this.last = saved.find((e) => e.t === "done") ?? null; this.endedAt = saved[saved.length - 1].at; }
+    } catch { /* no saved round yet */ }
+  }
+
+  /** Refuses a start that would burn the operator's testnet funds: one round at a time, a cooldown, a minimum balance. */
+  async preflight() {
+    if (this.running) throw new Error("a round is already running");
+    const cool = Number(env.LIVE_COOLDOWN_SEC ?? 120) * 1000;
+    const wait = this.endedAt + cool - Date.now();
+    if (wait > 0) throw new Error(`the last round just ended; the next one can start in ${Math.ceil(wait / 1000)} s`);
+    const min = Number(env.LIVE_MIN_HBAR ?? 25);
+    const bal = Number(formatEther(await pub.getBalance({ address: account("DEPLOYER_KEY").address })));
+    if (bal < min) throw new Error(`the operator wallet holds ${bal.toFixed(1)} HBAR, below the ${min} HBAR needed to run a round`);
+  }
+
   start() {
     if (this.running) throw new Error("a round is already running");
     this.running = true;
     this.history = [];
     this.run()
       .catch((e) => this.emit("error", { message: String(e?.shortMessage ?? e?.message ?? e) }))
-      .finally(() => { this.running = false; });
+      .finally(() => {
+        this.running = false;
+        this.endedAt = Date.now();
+        if (this.history.some((e) => e.t === "done")) fs.writeFileSync(Live.LAST, JSON.stringify(this.history));
+      });
   }
 
   // ------------------------------------------------------------------------------------------------ helpers
@@ -156,13 +181,13 @@ export class Live {
         let f = features(obs, strikeUsd, resolveAt - (await this.chainNow()));
         let source = "estimated from the last 40 Chainlink updates";
         if (p.buysData) {
-          this.emit("agent", { id: p.id, status: "Buying a volatility quote from a third-party service (x402)" });
+          this.emit("agent", { id: p.id, status: "Buying a 150-update volatility quote from the data desk (x402)" });
           const key = env[p.key];
-          const buy = await buyVolatility({ accountId: await hederaAccountOf(addr), privateKeyHex: key.startsWith("0x") ? key : "0x" + key });
+          const buy = await buyVolatility({ baseUrl: `http://localhost:${env.LIVE_PORT || 4022}/desk`, accountId: await hederaAccountOf(addr), privateKeyHex: key.startsWith("0x") ? key : "0x" + key });
           this.emit("tx", { id: p.id, label: `bought a volatility quote for ${Number(buy.paidTinybar) / TINY} HBAR`, hash: buy.settlementTx, url: `https://hashscan.io/testnet/transaction/${buy.settlementTx}`, status: "success" });
           await hcs.postLedger(D.topicId, { v: 1, t: "ledger", kind: "cost", agent: addr, counterparty: buy.payTo, amountTinybar: buy.paidTinybar.toString(), tx: buy.settlementTx, memo: "x402 volatility quote" });
           f = features(obs, strikeUsd, resolveAt - (await this.chainNow()), buy.data.volatility1hAnnualised);
-          source = `bought from ${buy.data.seller ?? "oracle7"}`;
+          source = `bought from ${buy.data.seller ?? "the data desk"}`;
         }
         this.emit("agent", { id: p.id, status: "Thinking", features: { pBase: f.pBase, z: f.z, sigmaAnnual: f.sigmaAnnual, trend10: f.trend10, change1hPct: f.change1hPct, source } });
         const out = await decide(this.cfg, SYSTEM, this.brief(p, f, question, source, Math.round((obs[obs.length - 1].t - obs[0].t) / 60)), p.temp, (txt) => this.emit("thought", { id: p.id, text: txt }));
