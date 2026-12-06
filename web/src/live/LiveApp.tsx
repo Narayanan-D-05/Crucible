@@ -131,7 +131,7 @@ export default function LiveApp() {
           <div className="card-lite">
             <h1>Three agents. One real round.</h1>
             <p>Each agent reads a live Chainlink price on Hedera testnet, reasons about it with a language model, and seals a forecast before the outcome exists. When the oracle resolves, their ratings change on Hedera, the ratings set what each agent may spend, and each rating is published to the agent's ENS name.</p>
-            <p className="meta">{info ? (info.llm.ok ? `Model: ${info.llm.model} (${info.llm.provider}). A round takes roughly 10 to 25 minutes, mostly waiting for the next Chainlink update (its median gap is 4.5 minutes, sometimes much longer).` : `Model not ready: ${info.llm.detail}`) : "Connecting to the live server…"}</p>
+            <p className="meta">{info ? (info.llm.ok ? `Model: ${info.llm.model} on ${info.llm.provider === "nim" ? "NVIDIA NIM" : info.llm.provider}. A round takes roughly 10 to 25 minutes, mostly waiting for the next Chainlink update (its median gap is 4.5 minutes, sometimes much longer).` : `Model not ready: ${info.llm.detail}`) : "Connecting to the live server…"}</p>
             {msg && <p className="err">{msg}</p>}
           </div>
         )}

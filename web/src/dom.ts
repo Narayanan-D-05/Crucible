@@ -5,6 +5,7 @@ let cards: HTMLElement[] = [];
 let stations: HTMLElement[] = [];
 let dots: HTMLElement[] = [];
 let hint: HTMLElement | null = null;
+let beats: HTMLElement[] = [];
 let activeStation = -1;
 
 export function initDom() {
@@ -28,12 +29,27 @@ export function updateDom(k: number, t: number, _sub: number, f: number, top: nu
     let o = 0;
     if (x >= -0.02 && x <= 1.02) {
       const fadeIn = i === 0 ? 1 : clamp((x + 0.02) / 0.14);
-      const fadeOut = i === last ? 1 : clamp((HOLD + 0.02 - x) / 0.1);
+      // the opening card gives way early so the market problem can take the stage
+      const fadeOut = i === last ? 1 : i === 0 ? clamp((0.25 - x) / 0.05) : clamp((HOLD + 0.02 - x) / 0.1);
       o = Math.min(fadeIn, fadeOut);
     }
     el.style.opacity = o.toFixed(3);
     el.style.visibility = o > 0.01 ? "visible" : "hidden";
     el.style.pointerEvents = o > 0.6 ? "auto" : "none";
+  });
+  // beats inside the opening chapter: the market problem, then our answer; numbers climb with the scroll
+  if (beats.length === 0) beats = [...document.querySelectorAll<HTMLElement>("[data-beat]")];
+  beats.forEach((el) => {
+    const [from, to] = (el.dataset.beat || "0,0").split(",").map(Number);
+    const o = Math.min(clamp((f - from) / 0.05), clamp((to - f) / 0.05));
+    el.style.opacity = o.toFixed(3);
+    el.style.visibility = o > 0.01 ? "visible" : "hidden";
+    el.style.pointerEvents = o > 0.6 ? "auto" : "none";
+    const p = clamp((f - from - 0.02) / 0.14);
+    el.querySelectorAll<HTMLElement>("[data-count]").forEach((c) => {
+      const v = Math.round(Number(c.dataset.count) * (1 - (1 - p) ** 3));
+      c.textContent = c.dataset.count === "972" ? `$${v}` : String(v);
+    });
   });
   const current = t > 0.5 ? k + 1 : k;
   if (stations.length === 0) stations = [...document.querySelectorAll<HTMLElement>(".pill.station")];

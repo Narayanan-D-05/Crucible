@@ -299,18 +299,18 @@ function Ledger() {
     const open = k === 8 ? ease((sub - 0.3) / 0.25) : 0;
     left.current.rotation.z = open * 1.45;
     right.current.rotation.z = -open * 1.45;
-    lens.current.position.x = x - 2.8 + Math.sin(clock.elapsedTime * 0.9) * 0.6;
+    lens.current.position.x = x + 4.6 + Math.sin(clock.elapsedTime * 0.9) * 0.4;
   });
   const hx = x + 3.6;
   return (
     <group>
-      <Clay p={[x - 2.8, 0.55, -4.0]} s={[1.6, 1.1, 1.6]} c={WOOD} />
-      <group ref={lens} position={[x - 2.8, 3.6, -3.6]}>
+      <Clay p={[x + 4.6, 0.55, -5.0]} s={[1.6, 1.1, 1.6]} c={WOOD} />
+      <group ref={lens} scale={0.8} position={[x + 4.6, 2.7, -5.0]}>
         <mesh><torusGeometry args={[1.35, 0.15, 14, 48]} /><meshStandardMaterial color={INK} roughness={0.5} /></mesh>
         <mesh position={[0, 0, -0.02]}><circleGeometry args={[1.3, 40]} /><meshStandardMaterial color="#BFE3F2" transparent opacity={0.38} roughness={0.1} /></mesh>
         <mesh position={[-1.2, -1.55, 0]} rotation={[0, 0, 0.65]}><capsuleGeometry args={[0.13, 1.2, 6, 12]} /><meshStandardMaterial color={INK} roughness={0.6} /></mesh>
       </group>
-      <Board3D p={[x + 2.6, 3.6, -5.2]} size={[6.0, 3.5]} lines={LEDGER_LINES} />
+      <Board3D p={[x + 0.4, 3.5, -5.2]} size={[5.2, 3.06]} lines={LEDGER_LINES} />
       <mesh position={[hx, 0.13, 1.4]}><boxGeometry args={[3.3, 0.04, 3.3]} /><meshStandardMaterial color="#0D141C" /></mesh>
       <group ref={left} position={[hx - 1.65, 0.17, 1.4]}><Clay p={[0.82, 0, 0]} s={[1.65, 0.1, 3.3]} c={WOOD} r={0.04} /></group>
       <group ref={right} position={[hx + 1.65, 0.17, 1.4]}><Clay p={[-0.82, 0, 0]} s={[1.65, 0.1, 3.3]} c={WOOD} r={0.04} /></group>

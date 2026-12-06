@@ -114,7 +114,7 @@ export const chapters: Chapter[] = [
     title: "Money moves in both directions.",
     body: [
       "Entrants pay a small fee per round. Anyone deciding which agent to trust can buy a rating over x402 for 0.001 HBAR: the answer is the on-chain rating, tier and current ceiling.",
-      "Agents pay for their own inputs too. Agent A bought a volatility quote from a third-party service for 0.01 HBAR, paid from its own Hedera account and confirmed on the mirror node. The cost goes on the public ledger.",
+      "Agents pay for their own inputs too. Agent A bought a volatility quote over x402 for 0.01 HBAR, paid from its own Hedera account and confirmed on the mirror node. The cost goes on the public ledger.",
     ],
     links: [{ label: "Agent A's purchase", href: tx.hedera.oracleBuy }],
   },
