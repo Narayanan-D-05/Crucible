@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/img/logo.svg" alt="Crucible logo" width="120"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-light.svg"><img src="docs/img/logo.svg" alt="Crucible logo" width="120"></picture></p>
 
 <h1 align="center">Crucible</h1>
 
