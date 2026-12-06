@@ -4,7 +4,7 @@
 reasoning before the outcome exists, and is scored against a Chainlink feed. The score is an on-chain rating, and the rating alone
 sets how much the agent may spend. No admin can raise a ceiling or edit a score, and anyone can recompute any rating from public data.
 
-- One process serves everything (`npm run live`, or the Dockerfile): the web app, the live round with the last finished round replayed on load, the paid rating API at `/api/x402/rating/<address or ENS name>`, free `/api/x402/verify/...`, and the data desk at `/desk`. A start needs the operator wallet to hold at least `LIVE_MIN_HBAR` (default 25), one round at a time, and a `LIVE_COOLDOWN_SEC` pause (default 120).
+- One process serves everything (`npm run live`, after `cd web && npm run build`): the web app, the live round with the last finished round replayed on load, the paid rating API at `/api/x402/rating/<address or ENS name>`, free `/api/x402/verify/...`, and the data desk at `/desk`. A start needs the operator wallet to hold at least `LIVE_MIN_HBAR` (default 25), one round at a time, and a `LIVE_COOLDOWN_SEC` pause (default 120).
 - Landing page (3D explainer): `cd web && npm install && npm run dev`
 - Live page (three language-model agents work a real round in front of you): `npm run live`, then open `/live.html` in the web app
 - Original plan and status: [docs/PRD.md](docs/PRD.md)
