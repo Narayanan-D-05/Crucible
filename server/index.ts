@@ -17,6 +17,18 @@ export async function feedHistory(n: number) {
 }
 const app = express();
 app.use(express.json());
+
+// The web app can live on another domain (for example Vercel). LIVE_ALLOWED_ORIGINS is a comma-separated list of the
+// origins allowed to call /api; unset means any origin may read, and starting a round is still guarded by preflight().
+const allowed = (env.LIVE_ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (origin && (allowed.length === 0 || allowed.includes(origin))) {
+    res.set({ "Access-Control-Allow-Origin": allowed.length === 0 ? "*" : origin, Vary: "Origin", "Access-Control-Allow-Headers": "content-type, x-live-token", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.use("/desk", createDataDesk({
   history: () => feedHistory(150), payTo: env.X402_MERCHANT_ID, priceTinybar: "1000000",
   facilitatorUrl: env.X402_FACILITATOR_URL || "https://api.testnet.blocky402.com",
