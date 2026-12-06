@@ -183,7 +183,7 @@ export class Live {
         if (p.buysData) {
           this.emit("agent", { id: p.id, status: "Buying a 150-update volatility quote from the data desk (x402)" });
           const key = env[p.key];
-          const buy = await buyVolatility({ baseUrl: `http://localhost:${env.LIVE_PORT || 4022}/desk`, accountId: await hederaAccountOf(addr), privateKeyHex: key.startsWith("0x") ? key : "0x" + key });
+          const buy = await buyVolatility({ baseUrl: `http://localhost:${process.env.PORT || env.LIVE_PORT || 4022}/desk`, accountId: await hederaAccountOf(addr), privateKeyHex: key.startsWith("0x") ? key : "0x" + key });
           this.emit("tx", { id: p.id, label: `bought a volatility quote for ${Number(buy.paidTinybar) / TINY} HBAR`, hash: buy.settlementTx, url: `https://hashscan.io/testnet/transaction/${buy.settlementTx}`, status: "success" });
           await hcs.postLedger(D.topicId, { v: 1, t: "ledger", kind: "cost", agent: addr, counterparty: buy.payTo, amountTinybar: buy.paidTinybar.toString(), tx: buy.settlementTx, memo: "x402 volatility quote" });
           f = features(obs, strikeUsd, resolveAt - (await this.chainNow()), buy.data.volatility1hAnnualised);
