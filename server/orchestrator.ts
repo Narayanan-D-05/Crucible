@@ -106,7 +106,14 @@ export class Live {
 
   // ------------------------------------------------------------------------------------------------ helpers
   private async send(who: string, address: Hex, abi: any, fn: string, args: any[], label: string, id: string, value = 0n, gas?: bigint) {
-    const hash = await wallet(who).writeContract({ address, abi, functionName: fn, args, value, ...(gas ? { gas } : {}) } as any);
+    // Retry only errors raised BEFORE a transaction is submitted (the RPC relay failing to quote gas or rate limiting),
+    // so a retry can never send the same transaction twice.
+    const preSend = /gas price|network fees|429|rate limit|502|503|Bad Gateway|Service Unavailable/i;
+    let hash: Hex | undefined;
+    for (let attempt = 0; ; attempt++) {
+      try { hash = await wallet(who).writeContract({ address, abi, functionName: fn, args, value, ...(gas ? { gas } : {}) } as any); break; }
+      catch (e: any) { if (attempt >= 5 || !preSend.test(String(e?.shortMessage ?? e?.message ?? e))) throw e; await sleep(2000 * (attempt + 1)); }
+    }
     const rc = await retry(`${label}: waiting for the receipt`, () => pub.waitForTransactionReceipt({ hash }));
     this.emit("tx", { id, label, hash, url: explorer(hash), status: rc.status });
     if (rc.status !== "success" && !gas) throw new Error(`${label} reverted`);

@@ -1,0 +1,14 @@
+data: {"t":"phase","at":1796555257123,"phase":"setup","detail":"Three agents, one real round. Model: nvidia/nemotron-3-ultra-550b-a55b"}
+
+data: {"t":"agents","at":1796555259249,"agents":[{"id":"A","name":"Quant","ens":"agenta.crucibleagents.eth","address":"0x95Cf14Ed373b2Cb18D9C10FC27BdcC82abD4bdDE","rating":8188,"rounds":9,"mandateHbar":25},{"id":"B","name":"Trend","ens":"agentb.crucibleagents.eth","address":"0x9026aC0cac8ACffDe1E26C2391AA851e78E2eeC7","rating":11034,"rounds":9,"mandateHbar":25},{"id":"C","name":"Skeptic","ens":"agentc.crucibleagents.eth","address":"0x5e61da611D513F2aa5293443Aa15162d489E1b6d","rating":-606,"rounds":9,"mandateHbar":1}]}
+
+data: {"t":"phase","at":1796555260861,"phase":"round","detail":"The operator opens a round on a live Chainlink feed."}
+
+data: {"t":"error","at":1796555262971,"message":"The contract function \"createRound\" reverted with the following reason:\n[Request ID: f2b4d944-c693-4057-880c-1e4edb27b190] Error invoking RPC: Failed to retrieve gas price from network fees"}
+
+: ping
+
+: ping
+
+: ping
+
