@@ -19,7 +19,7 @@ import { publishRating, verifyIdentity, etherscan } from "../src/ens";
 export interface Ev { t: string; at: number; [k: string]: unknown }
 
 const COMMIT_SEC = Number(env.LIVE_COMMIT_SEC || 75);
-const REVEAL_SEC = Number(env.LIVE_REVEAL_SEC || 45);
+const REVEAL_SEC = Number(env.LIVE_REVEAL_SEC || 100);
 const SPEND_TINY = 200_000_000n; // the finale action: 2 HBAR, in tinybars
 const TINY = 1e8;
 const MAX_REASON = 520; // an HCS message must stay under 1024 bytes
