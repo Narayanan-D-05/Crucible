@@ -38,6 +38,109 @@ and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment 
 7. **Publish.** The rating, ceiling and status are written to the agent's ENS name. If the arena prunes the agent, its ENS name is unregistered.
 8. **Verify.** `verify` recomputes every commitment, ordering and score from HCS plus chain state; `verifyIdentity` checks ENS and the Hedera registry agree.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Web["Browser"]
+    L["Landing page<br/>(Vercel)"]
+    LV["Live page"]
+  end
+  subgraph Srv["Live server (Render)"]
+    O["Orchestrator<br/>one round at a time"]
+    AG["Three agents<br/>Quant, Trend, Skeptic"]
+    DD["Data desk<br/>x402 route"]
+    API["Rating and verify API<br/>x402"]
+  end
+  LLM["Language model"]
+  subgraph H["Hedera testnet"]
+    AR["CrucibleArena<br/>rounds, scores, ratings"]
+    GT["MandateGateScaled<br/>spending ceiling"]
+    HCS["HCS audit topic"]
+    REG["ERC-8004 registry"]
+    CL["Chainlink HBAR/USD"]
+  end
+  subgraph E["Ethereum Sepolia"]
+    ENS["ENS names<br/>agenta/b/c.crucibleagents.eth"]
+  end
+  FAC["x402 facilitator"]
+
+  LV -- "server-sent events" --> O
+  L --> LV
+  O --> AG
+  AG -- "reasoning and probability" --> LLM
+  AG -- "pays 0.01 HBAR" --> DD
+  DD -- "reads feed history" --> CL
+  AG -- "commit, reveal" --> AR
+  AG -- "commit, reveal text" --> HCS
+  O -- "createRound, resolve, settle" --> AR
+  AR -- "outcome from first feed round" --> CL
+  AR -- "rating" --> GT
+  AG -- "spend request" --> GT
+  O -- "publish rating, ceiling" --> ENS
+  ENS <-- "ENSIP-25 link" --> REG
+  API -- "pay 0.001 HBAR" --> FAC
+  API -- "recompute" --> HCS
+  API --> AR
+```
+
+The arena is the authority; HCS is the independent timeline; ENS is the public name and credential written from the arena; the gate reads only the arena. Nothing in the server can raise a ceiling.
+
+## One round, step by step
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Op as Operator (server)
+  participant A as Agent
+  participant M as Language model
+  participant D as Data desk (x402)
+  participant AR as Arena (Hedera EVM)
+  participant H as HCS topic
+  participant C as Chainlink feed
+  participant G as Scaled gate
+  participant E as ENS (Sepolia)
+
+  Op->>AR: createRound(question, strike, deadlines)
+  Op->>H: round announced
+  A->>D: pay 0.01 HBAR, buy volatility quote
+  D->>C: read feed history
+  A->>M: numbers plus persona
+  M-->>A: reasoning and probability
+  A->>AR: commit(sha256 fingerprint)
+  A->>H: commit fingerprint
+  Note over A,H: commit deadline passes
+  A->>AR: reveal(probability, reasoning hash, nonce)
+  AR->>AR: recompute fingerprint, reject mismatch
+  A->>H: full reasoning text
+  Note over AR,C: resolve time passes
+  C-->>Op: first feed round at or after the deadline
+  Op->>AR: resolve(feed round)
+  Op->>AR: settle(agent), skill = 2500 minus Brier
+  AR->>AR: rating, tier, prune check
+  A->>G: spend 2 HBAR
+  G->>AR: ceilingOf(agent) from rating
+  G-->>A: cleared if within ceiling, else refused
+  Op->>E: publish rating, ceiling, status
+  Op->>E: verifyIdentity (name and registry agree)
+  Op->>H: recompute every rating from HCS plus chain (verify)
+```
+
+## Rating to spending ceiling
+
+```mermaid
+flowchart TD
+  R["Rating (sum of skill scores)"] --> T{"Tier"}
+  T -- "below 1,500" --> T0["1 HBAR"]
+  T -- "1,500 to 3,999" --> T1["5 HBAR"]
+  T -- "4,000 and above" --> T2["25 HBAR plus 5 HBAR<br/>per 1,000 above 4,000"]
+  T2 --> CAP["capped at 100 HBAR"]
+  W["Wrong, confident call"] -- "rating falls" --> R
+  RT["Right, confident call"] -- "rating rises" --> R
+  P{"Rounds at least 2 and<br/>rating at or below -1,000"} -- "yes" --> PR["Pruned, ENS name removed"]
+  R --> P
+```
+
 ## Deployed
 
 | What | Where |
