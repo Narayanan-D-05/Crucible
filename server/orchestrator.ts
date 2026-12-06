@@ -108,7 +108,10 @@ export class Live {
   private async send(who: string, address: Hex, abi: any, fn: string, args: any[], label: string, id: string, value = 0n, gas?: bigint) {
     // Retry only errors raised BEFORE a transaction is submitted (the RPC relay failing to quote gas or rate limiting),
     // so a retry can never send the same transaction twice.
-    const preSend = /gas price|network fees|429|rate limit|502|503|Bad Gateway|Service Unavailable/i;
+    // The relay can also answer a bare "reverted" for a call made seconds after the state it depends on was written (it checks a
+    // node a little behind the chain). Calls other than createRound are safe to retry: the contract rejects duplicates.
+    const preSend = fn === "createRound" ? /gas price|network fees|429|rate limit|502|503|Bad Gateway|Service Unavailable/i
+      : /gas price|network fees|429|rate limit|502|503|Bad Gateway|Service Unavailable|reverted/i;
     let hash: Hex | undefined;
     for (let attempt = 0; ; attempt++) {
       try { hash = await wallet(who).writeContract({ address, abi, functionName: fn, args, value, ...(gas ? { gas } : {}) } as any); break; }
