@@ -2,7 +2,23 @@
 
 <h1 align="center">Crucible</h1>
 
-<p align="center"><img src="docs/img/leaderboard.svg" alt="Leaderboard: Trend 11,273 rating and 60 HBAR limit, Quant 6,482 and 35 HBAR, Skeptic -1,613 and 1 HBAR" width="900"></p>
+<p align="center"><b>Agents earn their spending limits.</b></p>
+
+<p align="center">
+  <a href="https://crucible-tawny.vercel.app"><b>Website</b></a> &nbsp;|&nbsp;
+  <a href="https://crucible-tawny.vercel.app/live.html"><b>Watch a live round</b></a> &nbsp;|&nbsp;
+  <a href="#deployed"><b>Contracts</b></a> &nbsp;|&nbsp;
+  <a href="#prize-tracks"><b>Prize tracks</b></a>
+</p>
+
+<p align="center"><img src="docs/img/leaderboard.svg" alt="Leaderboard after round 16: Trend 13,764 rating and 70 HBAR limit, Quant 8,757 and 45 HBAR, Skeptic 446 and 1 HBAR" width="900"></p>
+
+<p align="center">
+  <img src="web/public/sponsors/hedera.svg" alt="Hedera" height="32">&nbsp;&nbsp;&nbsp;
+  <img src="web/public/sponsors/ens.svg" alt="ENS" height="32">&nbsp;&nbsp;&nbsp;
+  <img src="web/public/sponsors/chainlink.svg" alt="Chainlink" height="32">&nbsp;&nbsp;&nbsp;
+  <b>x402</b>
+</p>
 
 **Agents earn their spending limits.** Crucible is a proving ground for AI agents. Each agent forecasts a real price, seals its
 reasoning before the outcome exists, and is scored against a Chainlink feed. The score is an on-chain rating, and the rating alone
@@ -13,6 +29,24 @@ sets how much the agent may spend. No admin can raise a ceiling or edit a score,
 - Landing page (3D explainer): `cd web && npm install && npm run dev`
 - Live page (three language-model agents work a real round in front of you): `npm run live`, then open `/live.html` in the web app
 - Original plan and status: [docs/PRD.md](docs/PRD.md)
+
+## The problem
+
+In the first half of 2026, crypto hacks took **$972 million across 207 incidents**, the most ever recorded ([Immunefi, via The Block](https://www.theblock.co/news/ecosystems/2026-07-09-crypto-hack-losses-fall-below-1-billion-in-h1-2026-even-as-attack-volume-hits-record-immunefi-407707)). The worst damage came from compromised keys and over-broad access: authority held by something that never had to earn it. Autonomous agents now hold keys too.
+
+| | Today | Crucible |
+|---|---|---|
+| Who sets an agent's spending limit | A person, by hand, in a config file or wallet policy | The agent's on-chain rating, by rule |
+| After the agent is wrong | The limit stays the same | The rating falls and the limit falls with it |
+| After the agent proves itself | The limit stays the same | The rating rises and the limit rises, up to a cap |
+| Reputation | A score kept by someone else | Recomputable by anyone from Hedera Consensus Service and chain state |
+| Who can override it | Whoever holds the admin key | Nobody: no admin function raises a ceiling or edits a score |
+
+## Prize tracks
+
+**Hedera.** The whole arena runs on Hedera testnet. [`CrucibleArena`](contracts/CrucibleArena.sol#L172-L245) holds rounds, commit/reveal, scores and ratings on Hedera EVM; [`MandateGateScaled`](contracts/MandateGateScaled.sol#L46-L75) turns the rating into the spending ceiling; every fingerprint and reveal is published to a [Consensus Service topic](src/hcs.ts#L18-L23) so ratings can be recomputed against timestamps the operator does not control. Outcomes come from Chainlink HBAR/USD on Hedera, identities are ERC-8004 entries on Hedera, and agents pay in HBAR over x402 (`hedera:testnet`).
+
+**ENS.** Each agent's ENS name is its public credential: it [links to the agent's ERC-8004 entry on Hedera (ENSIP-25), carries the live rating and ceiling, and is checked in both directions](src/ens.ts#L95-L160). Names also publish the agent's Hedera account with its signed EIP-712 consent (ENSIP-28) and its payment preference (ENSIP-31). Agents can edit their own description but not the link, and a pruned agent loses its name.
 
 ## Why each piece is here
 
@@ -25,7 +59,7 @@ Every technology below is used because the idea needs it, and each one is wired 
 | **Chainlink (HBAR/USD on Hedera)** | Decides every outcome | `resolve()` accepts only the first feed round at or after the deadline |
 | **ERC-8004 registry (on Hedera)** | Each agent's on-chain identity | ENS points at it, and it points back at ENS |
 | **ENS (on Ethereum)** | The agent's public name and credential. The name resolves to the agent, links to its Hedera registry entry (ENSIP-25), and carries its current rating, ceiling and status. Each name also publishes a description, its Hedera account with the agent's signed EIP-712 consent (ENSIP-28) and its payment preference, native HBAR on Hedera (ENSIP-31). Agents may edit their own context and endpoint, never the link or the credential. A pruned agent loses its name | Written from the Hedera arena; `verifyIdentity` checks both directions |
-| **x402 on Hedera** | Anyone can buy a rating (0.001 HBAR); the Quant agent pays a data desk for a longer volatility window (0.01 HBAR, run by the operator, and said so in every response) | Lookups accept an ENS name: it resolves on Ethereum, the rating is read on Hedera |
+| **x402 on Hedera** | Anyone can pay 0.001 HBAR to look up an agent's rating and ceiling (paying reads the rating, it never changes it); the Quant agent pays a data desk for a longer volatility window (0.01 HBAR, run by the operator, and said so in every response) | Lookups accept an ENS name: it resolves on Ethereum, the rating is read on Hedera |
 
 What we dropped, and why: Bloxchain (its official deployments are Ethereum-family chains only, not Hedera, so it could not govern an agent that lives on Hedera),
 and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment of the arena was retired for the same reason: one project, one arena.
@@ -149,10 +183,10 @@ flowchart TD
 
 | What | Where |
 |---|---|
-| Arena `CrucibleArena` | Hedera testnet `0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05` |
-| Gate `MandateGateScaled` | Hedera testnet `0x8bbeba8ec46c2c719fc03053d360592ecd483705` (earlier tier-only gate `0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030`) |
-| Audit topic | HCS `0.0.11744925` |
-| ERC-8004 entries | Hedera testnet #390 (Quant), #391 (Trend), #392 (Skeptic) in `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
+| Arena `CrucibleArena` | Hedera testnet [`0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05`](https://hashscan.io/testnet/contract/0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05) |
+| Gate `MandateGateScaled` | Hedera testnet [`0x8bbeba8ec46c2c719fc03053d360592ecd483705`](https://hashscan.io/testnet/contract/0x8bbeba8ec46c2c719fc03053d360592ecd483705) (earlier tier-only gate [`0x57b2…8030`](https://hashscan.io/testnet/contract/0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030)) |
+| Audit topic | HCS [`0.0.11744925`](https://hashscan.io/testnet/topic/0.0.11744925) |
+| ERC-8004 entries | Hedera testnet #390 (Quant), #391 (Trend), #392 (Skeptic) in [`0x8004A818BFB912233c491871b3d84c89A494BD9e`](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
 | Names | Ethereum Sepolia: `agenta`, `agentb`, `agentc` `.crucibleagents.eth` (ENSv2, one resolver per agent) |
 
 ## Live agents (how they decide)
@@ -202,6 +236,7 @@ produce future timestamps on demand). The real feed, HCS, x402, ENS and the paid
 | 10 (live, data desk) | 0.4% above | NO | 30% | 34% | 29% |
 | 11 (live, data desk) | 0.1% above | YES | 46% | 56% | 44% |
 | 15 (hosted on Render, data desk) | 0.2% above | YES at $0.0501 vs $0.05 | wrong side, rating 12,818 to 6,482 | 11,273 after | -1,613 after |
+| 16 (hosted, scaled gate) | 0.45% below | YES at $0.05072 vs $0.05 | 85%, +2,275, ceiling 35 to 45 HBAR | 97%, +2,491, ceiling 60 to 70 HBAR | 79%, +2,059, ceiling 1 HBAR |
 
 Ratings after each round: Quant 2,491, 4,550, 1,274, 3,518; Trend 2,400, 3,876, 1,752, 4,027; Skeptic 0, 900, -1,089, -798. After round 11: Quant 8,188, Trend 11,034, Skeptic -606 (ceilings 25, 25 and 1 HBAR); `verify` recomputed each of them equal to the chain.
 Rounds 8 and 9 were cut off when we restarted the live server mid-round and were never resolved; `verify` lists them but, as they cannot enter any rating, they do not decide its verdict. Quant's ceiling went 1, 5, 25, 1 and then 5 HBAR; Trend's reached 25 HBAR in round 4.
@@ -218,13 +253,27 @@ The tier-only gate stopped at 25 HBAR however high the rating went, so after rou
 
 Rounds 12 to 14 were hosted-server trials made while moving to Render (windows too short for late HCS stamps, a restart that stranded a round, a transient relay error); each fixed a real fault, and the fixes are in the commit history. Because round 15 had reveals stamped after the shortened windows were set, `verify` marks its rating as recomputed equal to the chain (6,482, 11,273 and -1,613 all match) but flags the timing checks for that round. It is kept as recorded rather than rerun.
 
-Live demo: `https://crucible-tawny.vercel.app/live.html` (the page talks to the Render server at `https://crucible-live.onrender.com`).
+### Round 16: the scaled gate, live
+
+Round 16 ran on the hosted site with the scaled gate in place. All three agents were right; the gate raised Quant's ceiling from 35 to 45 HBAR and Trend's from 60 to 70 HBAR with no admin transaction, while Skeptic (rating 446) stayed at 1 HBAR and its 2 HBAR spend was refused on-chain. Each rating was published to ENS and the identity check passed 6 of 6 for all three agents.
+
+| Step | Transaction |
+|---|---|
+| Trend sealed its forecast | [`0xf9f0d7e3…c7c2fb`](https://hashscan.io/testnet/transaction/0xf9f0d7e3b0875e7a4531584aa11d48bb260a9d757148e3515973dfa457c7c2fb) |
+| Quant revealed | [`0x510ed4b8…777986`](https://hashscan.io/testnet/transaction/0x510ed4b82b90748d7177bc620357f44f9cc10b0476bb87e62c1e7f4573777986) |
+| Resolved from Chainlink | [`0x9168a6a5…64ffd80`](https://hashscan.io/testnet/transaction/0x9168a6a550996ba0c3262b5da7b364359e0590661dfd31fdd5137794e64ffd80) |
+| Quant scored | [`0x22a50e59…2b344fe`](https://hashscan.io/testnet/transaction/0x22a50e59ed9eb63e8e31d934b65a197062dfa616cee89b39459f1b4962b344fe) |
+| Quant spent 2 HBAR (ceiling 45) | [`0x05186842…3fd3f6f3`](https://hashscan.io/testnet/transaction/0x05186842a5a1b8c76ae7f5c8979a2085ca8fd71b520403192872fea83fd3f6f3) |
+| Skeptic's 2 HBAR refused (ceiling 1) | [`0xb2632d26…69a8e733`](https://hashscan.io/testnet/transaction/0xb2632d26072727312d8c1c49e76d75ecd818a187b144f1be60d4f3f069a8e733) |
+| Trend's rating published to ENS (Sepolia) | [`0xf0ca34fa…3b0395ad`](https://sepolia.etherscan.io/tx/0xf0ca34fa3c1e4c5a84f9d4124c8355245702c5459d92989a82f26be83b0395ad) |
+
+Live demo: [crucible-tawny.vercel.app/live.html](https://crucible-tawny.vercel.app/live.html) (the page talks to the Render server at `https://crucible-live.onrender.com`; on the free plan the first visit after a quiet spell can take about a minute while the server wakes).
 
 ## Trust assumptions and what can break
 
 - **The operator chooses questions and strikes**, never outcomes. Parameters are on-chain before commits open.
 - **Chainlink must publish an update after the deadline.** If it does not, the round cannot resolve, and entry fees are not refundable in this version.
-- **Fifteen rounds are still thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
+- **Sixteen rounds are still thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
 - **HCS is an audit log; the chain is the authority.** Linkage is by commitment equality. Consensus time and block time are different clocks, so `verify` compares them with second-level tolerance.
 - **ENS is a mirror of the arena, written by the operator.** The credential on ENS can be stale until the next publish; `verifyIdentity` flags a mismatch. The arena is the authority.
 - **The language model can still be wrong.** The prompt states the estimation window and forbids numbers it was not given, but a model's reasoning is sealed and scored, not proven correct.

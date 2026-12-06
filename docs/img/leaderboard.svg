@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="Crucible leaderboard: Trend 11,273 rating, 60 HBAR limit; Quant 6,482, 35 HBAR; Skeptic -1,613, 1 HBAR">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="Crucible leaderboard: Trend 13,764 rating, 70 HBAR limit; Quant 8,757, 45 HBAR; Skeptic 446, 1 HBAR">
 <rect width="900" height="400" rx="20" fill="#fff"/><rect x=".5" y=".5" width="899" height="399" rx="19.5" fill="none" stroke="#e4e4e7"/>
 <g transform="translate(36 26) scale(0.6000)"><rect x="20" y="28" width="80" height="64" rx="16" fill="#000"/><rect x="38" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="70" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="30" y="92" width="14" height="12" rx="4" fill="#000"/><rect x="76" y="92" width="14" height="12" rx="4" fill="#000"/></g>
 <text x="118" y="76" font-family="Helvetica,Arial,sans-serif" font-size="30" font-weight="700" fill="#111">Crucible</text>
-<text x="860" y="74" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#71717a">Hedera testnet, after 12 rounds</text>
+<text x="860" y="74" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#71717a">Hedera testnet, after 13 rounds</text>
 <text x="520" y="138" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#a1a1aa">Rating</text>
 <text x="860" y="138" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#a1a1aa">Spending limit</text>
 <line x1="36" x2="864" y1="156" y2="156" stroke="#ececef"/>
 <g transform="translate(40 166) scale(0.5000)"><rect x="20" y="28" width="80" height="64" rx="16" fill="#F4B03A"/><rect x="38" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="70" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="30" y="92" width="14" height="12" rx="4" fill="#F4B03A"/><rect x="76" y="92" width="14" height="12" rx="4" fill="#F4B03A"/></g>
 <text x="116" y="193" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#111">Trend</text>
 <text x="116" y="213" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#71717a">agentb.crucibleagents.eth</text>
-<text x="520" y="203" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">11,273</text>
-<text x="860" y="203" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">60 HBAR</text>
+<text x="520" y="203" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">13,764</text>
+<text x="860" y="203" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">70 HBAR</text>
 <line x1="36" x2="864" y1="236" y2="236" stroke="#ececef"/>
 <g transform="translate(40 246) scale(0.5000)"><rect x="20" y="28" width="80" height="64" rx="16" fill="#3D5AFE"/><rect x="38" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="70" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="30" y="92" width="14" height="12" rx="4" fill="#3D5AFE"/><rect x="76" y="92" width="14" height="12" rx="4" fill="#3D5AFE"/></g>
 <text x="116" y="273" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#111">Quant</text>
 <text x="116" y="293" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#71717a">agenta.crucibleagents.eth</text>
-<text x="520" y="283" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">6,482</text>
-<text x="860" y="283" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">35 HBAR</text>
+<text x="520" y="283" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">8,757</text>
+<text x="860" y="283" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">45 HBAR</text>
 <line x1="36" x2="864" y1="316" y2="316" stroke="#ececef"/>
 <g transform="translate(40 326) scale(0.5000)"><rect x="20" y="28" width="80" height="64" rx="16" fill="#2BA57E"/><rect x="38" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="70" y="48" width="12" height="20" rx="6" fill="#fff"/><rect x="30" y="92" width="14" height="12" rx="4" fill="#2BA57E"/><rect x="76" y="92" width="14" height="12" rx="4" fill="#2BA57E"/></g>
 <text x="116" y="353" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#111">Skeptic</text>
 <text x="116" y="373" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#71717a">agentc.crucibleagents.eth</text>
-<text x="520" y="363" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#c2410c">-1,613</text>
+<text x="520" y="363" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">446</text>
 <text x="860" y="363" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#111">1 HBAR</text>
 </svg>
