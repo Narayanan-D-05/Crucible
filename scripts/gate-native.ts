@@ -15,7 +15,7 @@ import { pub, wallet, account, gateNativeAbi, arenaAbi, loadDeployment, CHAIN, e
     console.log(`deposit ${hbar} HBAR into escrow of ${agent}: ${explorer(h)}`);
     console.log("escrow:", Number(await read(D.gate, "balanceOf", [agent])) / 1e8, "HBAR");
   } else if (stage === "spend") {
-    const to = account(toKey ?? "BLOX_RECOVERY_KEY").address;
+    const to = account(toKey ?? "DEPLOYER_KEY").address;
     const ceiling = await read(D.arena, "mandateOf", [(await read(D.arena, "agents", [agent]))[0] ? agent : agent]);
     console.log(`mandate now: ${Number(ceiling) / 1e8} HBAR; attempting ${hbar} HBAR`);
     const w = wallet(agentKey);

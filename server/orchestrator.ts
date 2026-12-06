@@ -267,7 +267,7 @@ export class Live {
 
       // ---- the agents use their new authority: try to move 2 HBAR through the gate
       this.emit("phase", { phase: "spend", detail: "Each agent now tries to spend 2 HBAR. The gate decides from its rating alone." });
-      const payee = account("BLOX_RECOVERY_KEY").address;
+      const payee = account("DEPLOYER_KEY").address; // the operator receives the finale spend
       for (const p of PERSONAS) {
         const addr = account(p.key).address as Hex;
         const esc = (await pub.readContract({ address: D.gate, abi: gateNativeAbi, functionName: "balanceOf", args: [addr] })) as bigint;
