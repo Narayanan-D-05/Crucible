@@ -76,7 +76,7 @@ Node 22. Copy `.env.example` to `.env` and fill in throwaway keys: the Hedera ac
 
 ```
 npm install
-npx hardhat test test/arena.test.ts test/verify.test.ts test/mirror.test.ts test/ledger.test.ts test/uaid.test.ts test/live.test.ts   # 47 tests
+npx hardhat test test/*.test.ts      # 66 offline tests, including the rating-scaled gate rising and falling
 npx hardhat test test/live/*.ts      # real networks: Chainlink feed, ENS <-> Hedera identity, x402 payment, paid-data purchase (spends a little testnet HBAR)
 CHAIN=hedera npx ts-node scripts/deploy.ts                  # deploy the arena and gate, create the audit topic
 npx ts-node scripts/ens-tool.ts link|publish|verify|prune   # ENS <-> Hedera maintenance
@@ -96,6 +96,7 @@ produce future timestamps on demand). The real feed, HCS, x402, ENS and the paid
 | 7 (live, first on NVIDIA NIM) | 0.05% below | YES | 55% | 64% | 51% |
 | 10 (live, data desk) | 0.4% above | NO | 30% | 34% | 29% |
 | 11 (live, data desk) | 0.1% above | YES | 46% | 56% | 44% |
+| 15 (hosted on Render, data desk) | 0.2% above | YES at $0.0501 vs $0.05 | wrong side, rating 12,818 to 6,482 | 11,273 after | -1,613 after |
 
 Ratings after each round: Quant 2,491, 4,550, 1,274, 3,518; Trend 2,400, 3,876, 1,752, 4,027; Skeptic 0, 900, -1,089, -798. After round 11: Quant 8,188, Trend 11,034, Skeptic -606 (ceilings 25, 25 and 1 HBAR); `verify` recomputed each of them equal to the chain.
 Rounds 8 and 9 were cut off when we restarted the live server mid-round and were never resolved; `verify` lists them but, as they cannot enter any rating, they do not decide its verdict. Quant's ceiling went 1, 5, 25, 1 and then 5 HBAR; Trend's reached 25 HBAR in round 4.
@@ -104,11 +105,21 @@ Round 2 was finished with `scripts/finish-round.ts` after the first live server 
 
 Chainlink HBAR/USD on Hedera testnet, over 150 consecutive updates (18.5 hours): median gap 269 s, 90th percentile 1,050 s, maximum 3,060 s. A round resolves a few minutes after its deadline typically, and occasionally takes much longer.
 
+### Hosted run and the scaled gate
+
+Round 15 ran on the hosted server (Render, free plan) from a cold start: three agents on NVIDIA NIM, Quant paid the data desk over x402, the round resolved from a real Chainlink update, and every rating, spend and ENS write landed on-chain (transactions are in `logs/hedera-hosted-round15.log`). In it Quant made a wrong call and its rating fell from 12,818 to 6,482, so the rating alone moved its authority: the spend of 2 HBAR cleared for Quant and Trend (ceiling 25 HBAR, the tier-only gate of the time) and was refused for Skeptic (1 HBAR).
+
+The tier-only gate stopped at 25 HBAR however high the rating went, so after round 15 we deployed `MandateGateScaled` (`0x8bbe…d705`): the same tiers, then +5 HBAR for every 1,000 rating above 4,000, capped at 100 HBAR. Read from the live contract on Hedera testnet: Quant at rating 6,482 has a ceiling of **35 HBAR** (arena tier ceiling 25), and the same formula gives 65 HBAR at its earlier 12,818. Tests (`test/gate-scaled.test.ts`, real arena and real rounds) prove it climbs with wins, stops at the cap, and **falls when a confident mistake lowers the rating**: five wins reach the cap, one wrong call at 99% drops the rating by 7,301 and the ceiling to the top tier plus one step, a second returns it to the bottom tier, and a spend at the old ceiling is then refused. The live server, the paid `/rating` API and the ENS `crucible.ceiling` record all read the ceiling from this gate.
+
+Rounds 12 to 14 were hosted-server trials made while moving to Render (windows too short for late HCS stamps, a restart that stranded a round, a transient relay error); each fixed a real fault, and the fixes are in the commit history. Because round 15 had reveals stamped after the shortened windows were set, `verify` marks its rating as recomputed equal to the chain (6,482, 11,273 and -1,613 all match) but flags the timing checks for that round. It is kept as recorded rather than rerun.
+
+Live demo: `https://crucible-tawny.vercel.app/live.html` (the page talks to the Render server at `https://crucible-live.onrender.com`).
+
 ## Trust assumptions and what can break
 
 - **The operator chooses questions and strikes**, never outcomes. Parameters are on-chain before commits open.
 - **Chainlink must publish an update after the deadline.** If it does not, the round cannot resolve, and entry fees are not refundable in this version.
-- **Eleven rounds are still thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
+- **Fifteen rounds are still thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
 - **HCS is an audit log; the chain is the authority.** Linkage is by commitment equality. Consensus time and block time are different clocks, so `verify` compares them with second-level tolerance.
 - **ENS is a mirror of the arena, written by the operator.** The credential on ENS can be stale until the next publish; `verifyIdentity` flags a mismatch. The arena is the authority.
 - **The language model can still be wrong.** The prompt states the estimation window and forbids numbers it was not given, and the largest Nemotron followed that in testing, but a model's reasoning is sealed and scored, not proven correct. An earlier 4B local model once claimed four data points when it had forty; that is why the agents moved to NIM.
