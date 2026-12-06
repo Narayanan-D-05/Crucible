@@ -16,6 +16,8 @@ export interface ApiConfig {
   /** Hedera testnet JSON-RPC, where the arena lives. */
   rpcUrl: string;
   arena: Hex;
+  /** Optional rating-scaled gate. When set, the ceiling is read from it instead of the arena's tier table. */
+  gate?: Hex;
   topicId: string;
   /** Hedera account that receives x402 payments for rating lookups. */
   payTo: string;
@@ -65,7 +67,7 @@ export function createApp(cfg: ApiConfig) {
     if (!agent) return res.status(400).json({ error: "agent must be an address or an ENS name that resolves" });
     const a = await read("agents", [agent]);
     if (Number(a[0]) === 0) return res.status(404).json({ error: "agent not registered" });
-    const [mandate, tier, rounds] = await Promise.all([read("mandateOf", [agent]), read("tierOf", [agent]), read("roundCount")]);
+    const [mandate, tier, rounds] = await Promise.all([(cfg.gate ? client.readContract({ address: cfg.gate, abi: [{ type: "function", name: "ceilingOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] }] as any, functionName: "ceilingOf", args: [agent] }) : read("mandateOf", [agent])), read("tierOf", [agent]), read("roundCount")]);
     res.json(jsonSafe({
       agent, ensName: req.params.agent.endsWith(".eth") ? req.params.agent : undefined,
       status: ["None", "Active", "Pruned"][Number(a[0])], rating: a[2], settledRounds: a[3], tier,

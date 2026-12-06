@@ -58,7 +58,7 @@ app.post("/api/live/start", guard, async (_req, res) => {
 // The paid rating lookup (x402 on Hedera) and the free recompute, under /api/x402. An ENS name resolves on Sepolia first.
 const D: any = loadDeployment();
 app.use("/api/x402", createApp({
-  rpcUrl: env.HEDERA_RPC_URL || "https://testnet.hashio.io/api", arena: D.arena, topicId: D.topicId,
+  rpcUrl: env.HEDERA_RPC_URL || "https://testnet.hashio.io/api", arena: D.arena, gate: D.gate, topicId: D.topicId,
   payTo: env.X402_MERCHANT_ID, priceTinybar: env.X402_PRICE_TINYBAR || "100000",
   facilitatorUrl: env.X402_FACILITATOR_URL || "https://api.testnet.blocky402.com", ensRpcUrl: env.SEPOLIA_RPC_URL,
 }));

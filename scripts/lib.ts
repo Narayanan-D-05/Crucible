@@ -5,6 +5,7 @@ import { createPublicClient, createWalletClient, http, parseAbi, defineChain, ty
 import { privateKeyToAccount } from "viem/accounts";
 import arenaArt from "../artifacts/contracts/CrucibleArena.sol/CrucibleArena.json";
 import gateNativeArt from "../artifacts/contracts/MandateGateNative.sol/MandateGateNative.json";
+import gateScaledArt from "../artifacts/contracts/MandateGateScaled.sol/MandateGateScaled.json";
 
 export const ROOT = path.resolve(__dirname, "..");
 export const ENV_PATH = path.join(ROOT, ".env");
@@ -18,6 +19,8 @@ export const arenaAbi = arenaArt.abi as any;
 export const arenaBytecode = arenaArt.bytecode as Hex;
 export const gateNativeAbi = gateNativeArt.abi as any;
 export const gateNativeBytecode = gateNativeArt.bytecode as Hex;
+export const gateScaledAbi = gateScaledArt.abi as any;
+export const gateScaledBytecode = gateScaledArt.bytecode as Hex;
 
 // Crucible runs on Hedera testnet. (ENS, the one Ethereum-side piece, lives in src/ens.ts with its own clients.)
 export const CHAIN = "hedera" as const;

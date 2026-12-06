@@ -6,7 +6,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { formatEther, parseEther, type Hex } from "viem";
+import { parseAbi } from "viem";
 import { pub, wallet, account, arenaAbi, gateNativeAbi, feedAbi, FEED, FEED_NAME, env, loadDeployment, sleep, explorer, FEE_CONTRACT, FEE_TX_VALUE, ROOT } from "../scripts/lib";
+const ceilingAbi = parseAbi(["function ceilingOf(address) view returns (uint256)"]);
 import { HcsWriter } from "../src/hcs";
 import { fetchTopic } from "../src/mirror";
 import { commitmentOf, newNonce, reasoningHash } from "../src/commitment";
@@ -65,7 +67,8 @@ export class Live {
       const addr = account(p.key).address;
       const a: any = await pub.readContract({ address: D.arena, abi: arenaAbi, functionName: "agents", args: [addr] });
       const m: any = await pub.readContract({ address: D.arena, abi: arenaAbi, functionName: "mandateOf", args: [addr] });
-      return { id: p.id, name: p.name, ens: p.ens, address: addr, rating: Number(a[2]), rounds: Number(a[3]), mandateHbar: Number(m) / TINY };
+      const m2: any = await pub.readContract({ address: D.gate, abi: ceilingAbi, functionName: "ceilingOf", args: [addr] });
+      return { id: p.id, name: p.name, ens: p.ens, address: addr, rating: Number(a[2]), rounds: Number(a[3]), mandateHbar: Number(m2) / TINY };
     }));
     return { running: this.running, llm: { ...(await llmReady(this.cfg)), provider: this.cfg.provider, model: this.cfg.model }, agents: rows, arena: D.arena, gate: D.gate, topic: D.topicId, last: this.last };
   }
@@ -275,7 +278,7 @@ export class Live {
           this.emit("agent", { id: p.id, status: "Topping up its escrow" });
           await this.send("DEPLOYER_KEY", D.gate, gateNativeAbi, "deposit", [addr], "escrow top-up", p.id, parseEther("5"));
         }
-        const ceiling = Number((await pub.readContract({ address: D.arena, abi: arenaAbi, functionName: "mandateOf", args: [addr] })) as bigint) / TINY;
+        const ceiling = Number((await pub.readContract({ address: D.gate, abi: ceilingAbi, functionName: "ceilingOf", args: [addr] })) as bigint) / TINY;
         let ok = true;
         try { await pub.simulateContract({ account: account(p.key), address: D.gate, abi: gateNativeAbi, functionName: "spend", args: [payee, SPEND_TINY] }); } catch { ok = false; }
         const rc = await this.send(p.key, D.gate, gateNativeAbi, "spend", [payee, SPEND_TINY], ok ? "spent 2 HBAR" : "2 HBAR refused (reverted)", p.id, 0n, ok ? undefined : 500_000n);

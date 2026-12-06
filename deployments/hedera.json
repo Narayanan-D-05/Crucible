@@ -1,7 +1,7 @@
 {
   "chain": "hedera",
   "arena": "0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05",
-  "gate": "0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030",
+  "gate": "0x8bbeba8ec46c2c719fc03053d360592ecd483705",
   "topicId": "0.0.11744925",
   "operator": "0xe4C0DdCeD2d713e032f9F210cb23B4745Bb35EB1",
   "blockNumber": 43972830,
@@ -24,5 +24,11 @@
       "owner": "0x5e61da611D513F2aa5293443Aa15162d489E1b6d",
       "linked": true
     }
+  },
+  "gateV1": "0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030",
+  "gateScaled": {
+    "stepHbar": 5,
+    "ratingPerStep": 1000,
+    "capHbar": 100
   }
 }

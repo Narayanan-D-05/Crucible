@@ -66,7 +66,7 @@ export interface ArenaView { status: "None" | "Active" | "Pruned"; rating: numbe
 export async function readArena(agent: Hex): Promise<ArenaView> {
   const D = loadHedera();
   const a: any = await hederaPub.readContract({ address: D.arena, abi: arenaAbi, functionName: "agents", args: [agent] });
-  const m: any = await hederaPub.readContract({ address: D.arena, abi: arenaAbi, functionName: "mandateOf", args: [agent] });
+  const m: any = await hederaPub.readContract({ abi: D.gate ? parseAbi(["function ceilingOf(address) view returns (uint256)"]) : arenaAbi, address: D.gate ?? D.arena, functionName: D.gate ? "ceilingOf" : "mandateOf", args: [agent] });
   return { status: (["None", "Active", "Pruned"] as const)[Number(a[0])], rating: Number(a[2]), rounds: Number(a[3]), ceilingHbar: Number(m) / 1e8 };
 }
 

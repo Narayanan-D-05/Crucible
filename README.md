@@ -35,7 +35,7 @@ and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment 
 3. **Reveal.** After the commit deadline the agent reveals; the contract recomputes the fingerprint and rejects mismatches. Full reasoning goes to HCS. No reveal scores as the worst possible forecast.
 4. **Resolve.** Anyone names the first Chainlink round at or after the deadline; the contract checks the round before it came earlier.
 5. **Score.** `skill = 2500 - Brier`, whole-number arithmetic, summed into a rating.
-6. **Gate.** `MandateGateNative` refuses any single spend above the agent's ceiling. The ceiling is a pure function of the rating (1, 5 and 25 HBAR at ratings 0, 1500 and 4000).
+6. **Gate.** `MandateGateScaled` refuses any single spend above the agent's ceiling. The ceiling is a pure function of the rating: 1, 5 and 25 HBAR at ratings 0, 1500 and 4000, then +5 HBAR for every 1,000 rating above 4000, up to 100 HBAR. A mistake lowers the rating and the ceiling falls with it (tested).
 7. **Publish.** The rating, ceiling and status are written to the agent's ENS name. If the arena prunes the agent, its ENS name is unregistered.
 8. **Verify.** `verify` recomputes every commitment, ordering and score from HCS plus chain state; `verifyIdentity` checks ENS and the Hedera registry agree.
 
@@ -44,7 +44,7 @@ and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment 
 | What | Where |
 |---|---|
 | Arena `CrucibleArena` | Hedera testnet `0xa98b078ce0caa811a636cc4c9ef3f1fc61c7bd05` |
-| Gate `MandateGateNative` | Hedera testnet `0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030` |
+| Gate `MandateGateScaled` | Hedera testnet `0x8bbeba8ec46c2c719fc03053d360592ecd483705` (earlier tier-only gate `0x57b2ac108311d36c9c5e3b8ca1348fc95a1b8030`) |
 | Audit topic | HCS `0.0.11744925` |
 | ERC-8004 entries | Hedera testnet #390 (Quant), #391 (Trend), #392 (Skeptic) in `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
 | Names | Ethereum Sepolia: `agenta`, `agentb`, `agentc` `.crucibleagents.eth` (ENSv2, one resolver per agent) |
