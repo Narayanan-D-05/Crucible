@@ -17,7 +17,8 @@ import { labelhash, normalize, packetToBytes } from "viem/ens";
 import arenaArt from "../artifacts/contracts/CrucibleArena.sol/CrucibleArena.json";
 
 const ROOT = path.resolve(__dirname, "..");
-const env = parse(fs.readFileSync(path.join(ROOT, ".env")));
+const envFile = path.join(ROOT, ".env");
+const env: Record<string, string> = { ...(process.env as Record<string, string>), ...(fs.existsSync(envFile) ? parse(fs.readFileSync(envFile)) : {}) };
 const norm = (k: string) => (k.startsWith("0x") ? k : "0x" + k) as Hex;
 
 export const HEDERA_CHAIN_ID = 296;

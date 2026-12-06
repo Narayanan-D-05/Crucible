@@ -1,7 +1,7 @@
 // ENSv2 (Sepolia) integration: register the parent name, then manage the agent subtree.
 // Usage: node scripts/ens.mjs <register|...>
 import fs from "node:fs";
-import { createPublicClient, createWalletClient, http, parseAbi, toHex, zeroAddress, zeroHash, formatUnits, encodeFunctionData, keccak256, toBytes, labelhash, namehash } from "viem";
+import { createPublicClient, createWalletClient, http, encodeAbiParameters, parseAbi, toHex, zeroAddress, zeroHash, formatUnits, encodeFunctionData, keccak256, toBytes, labelhash, namehash } from "viem";
 import { normalize, packetToBytes } from "viem/ens";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
@@ -97,10 +97,12 @@ const ethRegAbi = parseAbi([
   "function getState(uint256 anyId) view returns ((uint8 status, uint64 expiry, address latestOwner, uint256 tokenId, uint256 resource))",
   "function setSubregistry(uint256 tokenId, address registry)",
   "function getSubregistry(string label) view returns (address)",
+  "function setResolver(uint256 tokenId, address resolver)",
 ]);
 const resolverAbi = parseAbi([
   "function initialize((address account, uint256 roleBitmap)[] grants, bytes[] calls)",
   "function setText(bytes name, string key, string value)",
+  "function setData(bytes name, string key, bytes value)",
   "function setAddress(bytes name, uint256 coinType, bytes addressBytes)",
   "function grantSetterRoles(bytes setter, address account) returns (bool)",
 ]);
@@ -166,6 +168,53 @@ if (stage === "subtree") {
   await sendTx(`register ${name}`, { address: registry, abi: userRegAbi, functionName: "register", args: [label, agent, zeroAddress, resolver, 0n, parent.expiry] });
   save({ ensAgents: { ...(dep.ensAgents ?? {}), [label]: { name, agent, resolver, keyEnv } } });
   console.log("agent name ready:", name, "resolver", resolver);
+} else if (stage === "parent") {
+  // node scripts/ens.mjs parent   -> the parent name gets its own resolver and a profile, like the agents' names
+  const name = `${parentLabel()}.eth`;
+  const parent = await pub.readContract({ address: ENS.ethRegistry, abi: ethRegAbi, functionName: "getState", args: [parentId()] });
+  const names = Object.values(dep.ensAgents ?? {}).map((a) => a.name);
+  const hedera296 = 0x80000000n | 296n; // ENSIP-11 coin type for chain 296
+  const setters = [
+    encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dns(name), "description", "Crucible: agents earn their spending limits. Each subname is an AI agent whose rating, set by forecasts scored against a Chainlink feed on Hedera, decides how much it may spend."] }),
+    encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dns(name), "agent-context", JSON.stringify({ kind: "crucible-arena", chain: "hedera:testnet", arena: `eip155:296:${dep.arena}`, auditTopic: dep.topicId, registry: `eip155:296:${REG_8004}`, agents: names })] }),
+    encodeFunctionData({ abi: resolverAbi, functionName: "setAddress", args: [dns(name), 60n, acct.address] }),
+    encodeFunctionData({ abi: resolverAbi, functionName: "setAddress", args: [dns(name), hedera296, dep.arena] }),
+  ];
+  let resolver = dep.ensParentResolver;
+  if (!resolver) {
+    const init = encodeFunctionData({ abi: resolverAbi, functionName: "initialize", args: [[{ account: acct.address, roleBitmap: ALL_ROLES }], setters] });
+    const req = { address: FACTORY, abi: factoryAbi, functionName: "deployProxy", args: [RESOLVER_IMPL, saltOf(`crucible:resolver:${name}`), init] };
+    resolver = (await pub.simulateContract({ account: acct, ...req })).result;
+    await sendTx(`deploy resolver for ${name}`, req);
+    save({ ensParentResolver: resolver });
+  }
+  await sendTx(`point ${name} at its resolver`, { address: ENS.ethRegistry, abi: ethRegAbi, functionName: "setResolver", args: [parent.tokenId, resolver] });
+  console.log("parent profile ready:", name, "resolver", resolver);
+} else if (stage === "profile") {
+  // node scripts/ens.mjs profile   -> description, ENSIP-28 owned account + signed consent, ENSIP-31 payment preference (one multicall per agent)
+  const PERSONA = { agenta: "Quant: buys a longer volatility window over x402 and trusts the model probability.", agentb: "Trend: leans toward recent price momentum.", agentc: "Skeptic: shrinks every forecast toward 50%." };
+  const expiresAt = BigInt(Math.floor(Date.now() / 1000) + 365 * 24 * 3600);
+  const PAY_HBAR = "0x" + "0001" + "0000" + "02" + (296).toString(16).padStart(4, "0") + "00"; // ERC-7930 with an empty address: native HBAR on eip155:296
+  for (const [label, a] of Object.entries(dep.ensAgents)) {
+    const agentAcct = privateKeyToAccount(norm(env[a.keyEnv]));
+    const node = namehash(a.name);
+    // ENSIP-28: the agent (an EOA) consents, via EIP-712, to being listed as an account this name operates on chain 296 (Hedera)
+    const signature = await agentAcct.signTypedData({
+      domain: { name: "ENS Name Owned Accounts", version: "1", chainId: sepolia.id },
+      types: { Consent: [{ name: "node", type: "bytes32" }, { name: "accountChainId", type: "uint256" }, { name: "account", type: "address" }, { name: "expiresAt", type: "uint256" }] },
+      primaryType: "Consent", message: { node, accountChainId: 296n, account: agentAcct.address, expiresAt },
+    });
+    const word = (t, v) => encodeAbiParameters([{ type: t }], [v]);
+    const data = (key, value) => encodeFunctionData({ abi: resolverAbi, functionName: "setData", args: [dns(a.name), key, value] });
+    const calls = [
+      encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dns(a.name), "description", `${PERSONA[label] ?? label} Rated by forecasts scored against Chainlink on Hedera; the rating sets its spending ceiling.`] }),
+      data("accounts[296]", word("address", agentAcct.address)),
+      data("accounts-chains", word("uint256", 296n)),
+      data(`accounts[296][${agentAcct.address.toLowerCase()}]`, encodeAbiParameters([{ type: "uint256" }, { type: "bytes" }], [expiresAt, signature])),
+      data("payment-preference", PAY_HBAR),
+    ];
+    await sendTx(`profile ${a.name}`, { address: a.resolver, abi: parseAbi(["function multicall(bytes[] calls) returns (bytes[])"]), functionName: "multicall", args: [calls] });
+  }
 } else if (stage === "agent-edit") {
   // node scripts/ens.mjs agent-edit <label>   -> the agent edits a delegated key (allowed) and an operator-only key (rejected)
   const label = process.argv[3];
@@ -183,4 +232,4 @@ if (stage === "subtree") {
     const rc = await pub.waitForTransactionReceipt({ hash: h });
     console.log("         mined:", rc.status, `https://sepolia.etherscan.io/tx/${h}`);
   }
-} else console.log("usage: node scripts/ens.mjs <register|subtree|agent|agent-edit>  (maintenance: scripts/ens-tool.ts)");
+} else console.log("usage: node scripts/ens.mjs <register|subtree|parent|profile|agent|agent-edit>  (maintenance: scripts/ens-tool.ts)");

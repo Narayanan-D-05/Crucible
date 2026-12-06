@@ -8,7 +8,8 @@ import gateNativeArt from "../artifacts/contracts/MandateGateNative.sol/MandateG
 
 export const ROOT = path.resolve(__dirname, "..");
 export const ENV_PATH = path.join(ROOT, ".env");
-export const env = parse(fs.readFileSync(ENV_PATH));
+// .env locally; in a container the same names come from the host environment (the file is never baked into the image)
+export const env: Record<string, string> = { ...(process.env as Record<string, string>), ...(fs.existsSync(ENV_PATH) ? parse(fs.readFileSync(ENV_PATH)) : {}) };
 export const norm = (k: string) => ((k.startsWith("0x") ? k : "0x" + k) as Hex);
 // On Hedera the funded operator is the HEDERA_PRIVATE_KEY account (ECDSA), so it plays the DEPLOYER_KEY role there.
 export const account = (name: string) =>
