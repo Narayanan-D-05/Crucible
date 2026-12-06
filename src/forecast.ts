@@ -54,7 +54,7 @@ export function purchasedVolForecaster(spot: number, strike: number, horizonSec:
   const z = (Math.log(strike / spot) + 0.5 * sd * sd) / sd;
   const p = 1 - normCdf(z);
   return { probBps: clamp(p), reasoning:
-    `Lognormal, zero drift, sigma bought from a third-party x402 service (${provenance}). ` +
+    `Lognormal, zero drift, sigma bought from an x402 data service (${provenance}). ` +
     `spot=${spot.toPrecision(5)} strike=${strike.toPrecision(5)} horizon=${horizonSec}s sigma_annual=${sigmaAnnual}; horizon sd=${sd.toExponential(3)}; z=${z.toFixed(3)}; P(YES)=${p.toFixed(4)}.` };
 }
 

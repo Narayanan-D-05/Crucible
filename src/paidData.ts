@@ -5,7 +5,7 @@ import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { PrivateKey } from "@hiero-ledger/sdk";
 import { MIRROR_TESTNET } from "./mirror";
 
-/** A purchase an agent made with its OWN Hedera account, from a third-party x402 service. */
+/** A purchase an agent made with its OWN Hedera account, from an x402 service. */
 export interface Purchase<T> {
   data: T;
   paidTinybar: bigint;
@@ -20,6 +20,7 @@ export interface VolQuote {
   change1hPct: number;
   volatility1hAnnualised: number;
   source: string;
+  seller?: string;
 }
 
 /** The agent's Hedera account is the one whose alias is its EVM address (created when it was first funded). */
@@ -30,7 +31,8 @@ export async function hederaAccountOf(evmAddress: string, mirror = MIRROR_TESTNE
 }
 
 /**
- * Buys a price + volatility snapshot from oracle7 (third-party x402 service, accepts HBAR on hedera:testnet).
+ * Buys a price + volatility snapshot from an x402 service that accepts HBAR on hedera:testnet (by default the Crucible data desk,
+ * `src/dataDesk.ts`, served by the live server).
  * The payment is a real Hedera transfer signed by the agent's key; the facilitator pays the network fee.
  */
 export async function buyVolatility(opts: {
@@ -42,7 +44,7 @@ export async function buyVolatility(opts: {
   maxTinybar?: bigint;
 }): Promise<Purchase<VolQuote>> {
   const pair = opts.pair ?? "HBAR-USD";
-  const base = opts.baseUrl ?? "https://oracle7-production.up.railway.app";
+  const base = opts.baseUrl ?? "http://localhost:4022/desk";
   const max = opts.maxTinybar ?? 2_000_000n; // hard cap: never pay more than 0.02 HBAR per call
   const signer = createClientHederaSigner(opts.accountId, PrivateKey.fromStringECDSA(opts.privateKeyHex.replace(/^0x/, "")), { network: "hedera:testnet" });
   const client = new x402Client().register("hedera:testnet", new ExactHederaScheme(signer));

@@ -72,12 +72,12 @@ async function history(n = 40): Promise<Obs[]> {
       const addr = account(a.key).address as Hex;
       let f;
       if (a.model === "vol" && process.env.PAID_DATA) {
-        // the agent spends its OWN money on an input: a third-party x402 volatility quote, paid from its Hedera account
+        // the agent spends its OWN money on an input: an x402 volatility quote, paid from its Hedera account
         const key = env[a.key];
         const buy = await buyVolatility({ accountId: await hederaAccountOf(addr), privateKeyHex: key.startsWith("0x") ? key : "0x" + key });
         console.log(`  ${a.name} BOUGHT vol ${buy.data.volatility1hAnnualised} for ${buy.paidTinybar} tinybar -> ${buy.payTo}, tx ${buy.settlementTx}`);
         f = purchasedVolForecaster(obs[obs.length - 1].price, strikeUsd, horizon, buy.data.volatility1hAnnualised,
-          `${buy.data.seller ?? "oracle7"} ${buy.service}; paid ${buy.paidTinybar} tinybar from the agent's own account; settlement ${buy.settlementTx}`);
+          `${buy.data.seller ?? "x402 service"} ${buy.service}; paid ${buy.paidTinybar} tinybar from the agent's own account; settlement ${buy.settlementTx}`);
         const hcsLedger = new HcsWriter("testnet", env.HEDERA_ACCOUNT_ID, env.HEDERA_PRIVATE_KEY);
         const m = await hcsLedger.postLedger(D.topicId, { v: 1, t: "ledger", kind: "cost", agent: addr, counterparty: buy.payTo,
           amountTinybar: buy.paidTinybar.toString(), tx: buy.settlementTx, memo: "x402 volatility quote" });
