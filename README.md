@@ -4,6 +4,7 @@
 reasoning before the outcome exists, and is scored against a Chainlink feed. The score is an on-chain rating, and the rating alone
 sets how much the agent may spend. No admin can raise a ceiling or edit a score, and anyone can recompute any rating from public data.
 
+- One process serves everything (`npm run live`, or the Dockerfile): the web app, the live round with the last finished round replayed on load, the paid rating API at `/api/x402/rating/<address or ENS name>`, free `/api/x402/verify/...`, and the data desk at `/desk`. A start needs the operator wallet to hold at least `LIVE_MIN_HBAR` (default 25), one round at a time, and a `LIVE_COOLDOWN_SEC` pause (default 120).
 - Landing page (3D explainer): `cd web && npm install && npm run dev`
 - Live page (three language-model agents work a real round in front of you): `npm run live`, then open `/live.html` in the web app
 - Original plan and status: [docs/PRD.md](docs/PRD.md)
@@ -18,9 +19,9 @@ Every technology below is used because the idea needs it, and each one is wired 
 | **Hedera Consensus Service** | The public audit log: every fingerprint, reveal and cost entry, stamped by a clock the operator does not control | `verify` recomputes ratings from it plus the arena |
 | **Chainlink (HBAR/USD on Hedera)** | Decides every outcome | `resolve()` accepts only the first feed round at or after the deadline |
 | **ERC-8004 registry (on Hedera)** | Each agent's on-chain identity | ENS points at it, and it points back at ENS |
-| **ENS (on Ethereum)** | The agent's public name and credential. The name resolves to the agent, links to its Hedera registry entry (ENSIP-25), and carries its current rating, ceiling and status. Agents may edit their own description, never the link or the credential. A pruned agent loses its name | Written from the Hedera arena; `verifyIdentity` checks both directions |
-| **x402 on Hedera** | Anyone can buy a rating (0.001 HBAR); agents pay third parties for their own inputs | Lookups accept an ENS name: it resolves on Ethereum, the rating is read on Hedera |
-| **Local language model (Ollama)** | Writes each live agent's reasoning and final probability | Fed numbers by a quant tool; its reasoning is sealed to HCS |
+| **ENS (on Ethereum)** | The agent's public name and credential. The name resolves to the agent, links to its Hedera registry entry (ENSIP-25), and carries its current rating, ceiling and status. Each name also publishes a description, its Hedera account with the agent's signed EIP-712 consent (ENSIP-28) and its payment preference, native HBAR on Hedera (ENSIP-31). Agents may edit their own context and endpoint, never the link or the credential. A pruned agent loses its name | Written from the Hedera arena; `verifyIdentity` checks both directions |
+| **x402 on Hedera** | Anyone can buy a rating (0.001 HBAR); the Quant agent pays a data desk for a longer volatility window (0.01 HBAR, run by the operator, and said so in every response) | Lookups accept an ENS name: it resolves on Ethereum, the rating is read on Hedera |
+| **NVIDIA NIM (Nemotron Ultra)** | Writes each live agent's reasoning and final probability | Fed numbers by a quant tool; its reasoning is sealed to HCS |
 
 What we dropped, and why: Bloxchain (its official deployments are Ethereum-family chains only, not Hedera, so it could not govern an agent that lives on Hedera),
 and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment of the arena was retired for the same reason: one project, one arena.
@@ -53,19 +54,19 @@ and the Tachi and Uniswap tracks (no honest fit). An earlier Sepolia deployment 
 (`src/forecast.ts`: model probability from a lognormal volatility estimate, trend, distance to the strike) plus a persona, and a language model writes
 the reasoning and the final probability:
 
-- **Quant** buys a volatility quote from a third-party x402 service with its own Hedera account (0.01 HBAR, logged to HCS), starts from the model probability and moves at most 8 points for a cited reason.
+- **Quant** buys a 150-update volatility quote from the Crucible data desk (an x402 route in the live server, `src/dataDesk.ts`) with its own Hedera account (0.01 HBAR, logged to HCS; the first version of this step used an outside service that has since been shut down), starts from the model probability and moves at most 8 points for a cited reason.
 - **Trend** leans toward recent momentum by at most 15 points.
 - **Skeptic** shrinks the model probability toward 50%.
 
 The model is the only decision-maker for each number; there is no fallback that substitutes a rule-based answer. If the model is not reachable the round does not start.
 
 ```
-ollama pull qwen3.5:4b        # default local model (tested on an RTX 3060 6 GB)
+# put NIM_API_KEY=nvapi-... in .env (a key from build.nvidia.com)
 npm install && npm run live   # live server on :4022, Hedera testnet
 cd web && npm install && npm run dev
 ```
 
-Set `ANTHROPIC_API_KEY` to use Anthropic instead. That path is implemented but has not been run, because no key was available.
+The model is `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA NIM, called with thinking switched off so the answer streams as it is written; set `NIM_MODEL` to use another model your key can reach. In our tests it stayed within a point of the tool's number when told to, where a 4B local model had misread volatility as a percentage and invented a data count, and a 30B model drifted. If `NIM_API_KEY` is missing or NIM is unreachable the round does not start.
 Set `LIVE_START_TOKEN` to stop strangers starting rounds that spend your testnet funds. If a run stops early, `CHAIN=hedera npx ts-node scripts/finish-round.ts <roundId>` resolves and settles it (permissionless on-chain).
 
 ## Setup and tests
@@ -74,7 +75,7 @@ Node 22. Copy `.env.example` to `.env` and fill in throwaway keys: the Hedera ac
 
 ```
 npm install
-npx hardhat test test/arena.test.ts test/verify.test.ts test/mirror.test.ts test/ledger.test.ts test/uaid.test.ts test/live.test.ts   # 44 tests
+npx hardhat test test/arena.test.ts test/verify.test.ts test/mirror.test.ts test/ledger.test.ts test/uaid.test.ts test/live.test.ts   # 47 tests
 npx hardhat test test/live/*.ts      # real networks: Chainlink feed, ENS <-> Hedera identity, x402 payment, paid-data purchase (spends a little testnet HBAR)
 CHAIN=hedera npx ts-node scripts/deploy.ts                  # deploy the arena and gate, create the audit topic
 npx ts-node scripts/ens-tool.ts link|publish|verify|prune   # ENS <-> Hedera maintenance
@@ -91,8 +92,12 @@ produce future timestamps on demand). The real feed, HCS, x402, ENS and the paid
 | 2 (live) | 0.5% below | YES | 79%, +2,059 | 68%, +1,476 | 60%, +900 |
 | 3 (live) | 0.5% above | YES at $0.04620247 vs $0.0462 | 24%, -3,276 | 32%, -2,124 | 33%, -1,989 |
 | 4 (live, ENS step included) | 0.5% below | YES at $0.0467 vs $0.0462 | 84%, +2,244 | 85%, +2,275 | 53%, +291 |
+| 7 (live, first on NVIDIA NIM) | 0.05% below | YES | 55% | 64% | 51% |
+| 10 (live, data desk) | 0.4% above | NO | 30% | 34% | 29% |
+| 11 (live, data desk) | 0.1% above | YES | 46% | 56% | 44% |
 
-Ratings after each round: Quant 2,491, 4,550, 1,274, 3,518; Trend 2,400, 3,876, 1,752, 4,027; Skeptic 0, 900, -1,089, -798. Quant's ceiling went 1, 5, 25, 1 and then 5 HBAR; Trend's reached 25 HBAR in round 4.
+Ratings after each round: Quant 2,491, 4,550, 1,274, 3,518; Trend 2,400, 3,876, 1,752, 4,027; Skeptic 0, 900, -1,089, -798. After round 11: Quant 8,188, Trend 11,034, Skeptic -606 (ceilings 25, 25 and 1 HBAR); `verify` recomputed each of them equal to the chain.
+Rounds 8 and 9 were cut off when we restarted the live server mid-round and were never resolved; `verify` lists them but, as they cannot enter any rating, they do not decide its verdict. Quant's ceiling went 1, 5, 25, 1 and then 5 HBAR; Trend's reached 25 HBAR in round 4.
 In the finale of round 4 a 2 HBAR spend cleared for Quant (ceiling 5) and Trend (ceiling 25) and was refused for Skeptic (ceiling 1); in round 3 it cleared only for Trend. `verify` recomputed every rating from HCS plus chain state and it equalled the on-chain value, every round.
 Round 2 was finished with `scripts/finish-round.ts` after the first live server run stopped on an RPC timeout (the server now retries). From round 4 the live round itself publishes each rating to the agent's ENS name and runs the identity check: all three agents passed 6 of 6 checks (name resolves, record links to the Hedera entry, same owner, entry points back, published rating equals the arena's).
 
@@ -102,10 +107,10 @@ Chainlink HBAR/USD on Hedera testnet, over 150 consecutive updates (18.5 hours):
 
 - **The operator chooses questions and strikes**, never outcomes. Parameters are on-chain before commits open.
 - **Chainlink must publish an update after the deadline.** If it does not, the round cannot resolve, and entry fees are not refundable in this version.
-- **Three rounds are thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
+- **Eleven rounds are still thin evidence.** A rating shows calibration over few rounds, not proof of skill; no confidence interval is meaningful at this size. Round 3 shows how a near-the-money question can flip a rating on a 0.005% move.
 - **HCS is an audit log; the chain is the authority.** Linkage is by commitment equality. Consensus time and block time are different clocks, so `verify` compares them with second-level tolerance.
 - **ENS is a mirror of the arena, written by the operator.** The credential on ENS can be stale until the next publish; `verifyIdentity` flags a mismatch. The arena is the authority.
-- **The language model can be wrong.** The 4B local model once claimed it had four data points when it had forty; the prompt now states the window and forbids unlisted numbers. A stronger model reasons better.
+- **The language model can still be wrong.** The prompt states the estimation window and forbids numbers it was not given, and the largest Nemotron followed that in testing, but a model's reasoning is sealed and scored, not proven correct. An earlier 4B local model once claimed four data points when it had forty; that is why the agents moved to NIM.
 - **Testnets only.** Keys in `.env` are throwaway. `.env` is git-ignored.
 
 ## Third-party facts we verified rather than assumed
