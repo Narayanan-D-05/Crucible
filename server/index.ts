@@ -5,6 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { env, pub, feedAbi, FEED, ROOT, loadDeployment } from "../scripts/lib";
 import { createApp } from "../src/api";
+import { recoverStranded } from "./recover";
 import { createDataDesk } from "../src/dataDesk";
 
 const live = new Live();
@@ -78,4 +79,7 @@ app.get("/api/live/events", (req, res) => {
 });
 
 const port = Number(process.env.PORT || env.LIVE_PORT || 4022);
-app.listen(port, () => console.log(`crucible live server on :${port} (Hedera testnet, model ${live.cfg.model} via ${live.cfg.provider})`));
+app.listen(port, () => {
+  console.log(`crucible live server on :${port} (Hedera testnet, model ${live.cfg.model} via ${live.cfg.provider})`);
+  recoverStranded().catch((e) => console.log("recovery check failed:", String(e?.shortMessage ?? e?.message ?? e)));
+});
