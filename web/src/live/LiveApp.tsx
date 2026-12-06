@@ -115,7 +115,7 @@ export default function LiveApp() {
 
       <header className="bar">
         <a className="mark" href="/" aria-label="Crucible home">
-          <span className="mark-dots" aria-hidden="true">{palette.map((a) => <i key={a.id} style={{ background: a.color }} />)}</span>
+          <img className="mark-logo" src="/logo.svg" alt="" width="30" height="30" />
           Crucible
         </a>
         <div className="live-actions">
